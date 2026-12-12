@@ -117,7 +117,7 @@ function celebrate(o, then) {
 
 // ---------------------------------------------------------------- Pip's requests (replaces the old tip box)
 function questProgressText(q) {
-  if (q.k === 'level') return q.n === 1 ? Math.min(25, S.lifetime.carrot || 0) + '/25' : 'Level ' + Math.min(q.n + 1, S.level + 1) + '/' + (q.n + 1);
+  if (q.k === 'level') return q.n === 1 ? Math.min(25, S.lifetime[LEVELS[0].crop] || 0) + '/25' : 'Level ' + Math.min(q.n + 1, S.level + 1) + '/' + (q.n + 1);
   if (q.k === 'build') {
     if (bReady(q.a) >= q.n) return 'Built!';
     const site = S.buildings.find(b => b.of === q.a);

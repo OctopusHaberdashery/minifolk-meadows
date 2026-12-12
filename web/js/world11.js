@@ -96,7 +96,7 @@ canPlace = function (type, x, y, moving) { return inMap(x, y) && y >= MH0 && isS
 // the three wetland crops only take in the ground across the river
 const southCropOk = (crop, i) => !(CROP[crop] && CROP[crop].south) || (i >= MW * MH0 && isSouth(i));
 const _mp11 = makePlot;
-makePlot = function (i, crop, planted, gh) { return _mp11(i, southCropOk(crop, i) ? crop : 'carrot', planted, gh); };
+makePlot = function (i, crop, planted, gh) { return _mp11(i, southCropOk(crop, i) ? crop : LEVELS[0].crop, planted, gh); };
 const _spc11 = setPlotCrop;
 setPlotCrop = function (i, crop, fromPlan, planSeason) { if (!southCropOk(crop, i)) { emit({ t: 'southonly', crop }); return false; } return _spc11(i, crop, fromPlan, planSeason); };
 

@@ -36,7 +36,7 @@ const isRuin = b => !!LANDMARK[b.type];
 const ruins = () => S.buildings.filter(isRuin);
 function restoreReq(tier) {
   const src = RESTORE_TIERS[Math.min(tier, RESTORE_TIERS.length - 1)], req = {};
-  for (const k in src) if (ITEM[k]) req[k] = src[k];
+  for (const k in src) if (ITEM[k]) req[tw(k)] = src[k];      // the cove asks for its own twins of these
   return req;
 }
 // each ruin gets its place in the queue, and its list, when it is first seen

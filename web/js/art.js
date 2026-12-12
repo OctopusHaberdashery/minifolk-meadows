@@ -929,9 +929,14 @@ function buildingSprite(type) {
 }
 
 // ---------------------------------------------------------------- init
+// every icon in both places (the meadow and the cove), whichever one is open: see setWorld in world12.js
+function allIconIds() {
+  const A = (k, L) => (typeof WORLD_ALL !== 'undefined' && WORLD_ALL[k]) || L;
+  return [...A('CROPS', CROPS).map(c => c.id), ...A('FISH', FISH).map(f => f.id), ...A('FARM_GOODS', FARM_GOODS).map(a => a.id), ...A('GOODS', GOODS).map(g => g.id), ...A('FLOWERS', FLOWERS).map(f => f.id), ...A('TREES', TREES).map(t => t.seed)];
+}
 function buildArt() {
   ART.sprites = {}; ART.icons = {};
-  const ids = [...CROPS.map(c => c.id), ...FISH.map(f => f.id), ...FARM_GOODS.map(a => a.id), ...GOODS.map(g => g.id), ...FLOWERS.map(f => f.id), ...TREES.map(t => t.seed)];
+  const ids = allIconIds();
   ids.forEach(id => {
     ART.icons[id] = makeSprite(32, 32, 0, 0, g => drawIcon(g, id), { S: 3, edge: 1.3 });
   });
@@ -952,7 +957,7 @@ function yieldNow() {
 async function buildArtAsync(onProgress) {
   ART.sprites = {}; ART.icons = {};
   const jobs = [];
-  [...CROPS.map(c => c.id), ...FISH.map(f => f.id), ...FARM_GOODS.map(a => a.id), ...GOODS.map(g => g.id), ...FLOWERS.map(f => f.id), ...TREES.map(t => t.seed)].forEach(id => jobs.push(() => { ART.icons[id] = makeSprite(32, 32, 0, 0, g => drawIcon(g, id), { S: 3, edge: 1.3 }); }));
+  allIconIds().forEach(id => jobs.push(() => { ART.icons[id] = makeSprite(32, 32, 0, 0, g => drawIcon(g, id), { S: 3, edge: 1.3 }); }));
   Object.keys(UI_ICON).forEach(id => jobs.push(() => { ART.icons['ui_' + id] = makeSprite(32, 32, 0, 0, g => UI_ICON[id](g), { S: 3, edge: 1.3 }); }));
   for (let i = 0; i < jobs.length; i++) {
     jobs[i]();

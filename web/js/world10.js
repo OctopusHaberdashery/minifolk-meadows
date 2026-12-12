@@ -23,7 +23,7 @@ const stallPrem = () => STALL_PREM + STALL_PREM_TIER * villageTier();
 function houseWhyNot() {
   const have = bCount('house');
   if (have >= BUILDINGS.house.max) return '';
-  if (have >= housesAllowed()) return `Another family will come when the meadow has ${have * CHARM_PER_HOUSE} Charm (it has ${CHARM}). Decorations, fences, hedges and fine paths all add to it.`;
+  if (have >= housesAllowed()) return `Another family will come when the ${wtx('place')} has ${have * CHARM_PER_HOUSE} Charm (it has ${CHARM}). Decorations, fences, hedges and fine paths all add to it.`;
   const w = S.inv.wood || 0, s = S.inv.stone || 0;
   if (w < HOUSE_WOOD || s < HOUSE_STONE) return `A house takes ${HOUSE_WOOD} wood and ${HOUSE_STONE} stone (you have ${fmt(w)} and ${fmt(s)}). Clearing land leaves both, and Market → Supplies sells them.`;
   return '';
@@ -44,7 +44,7 @@ function newFamily(b) {
   // they take a liking to something the farm already sells
   const sold = Object.keys(S.soldBy || {}).filter(k => ITEM[k] && k !== 'wood' && k !== 'stone' && sellPrice(k) > 0);
   const taken = new Set(S.buildings.filter(o => o.fam).map(o => o.fam.fav));
-  const pool = sold.filter(k => !taken.has(k)), from = pool.length ? pool : sold.length ? sold : ['carrot'];
+  const pool = sold.filter(k => !taken.has(k)), from = pool.length ? pool : sold.length ? sold : [LEVELS[0].crop];
   const hats = Object.keys(HAT_DRAW);
   return { name, fav: from[Math.floor(Math.random() * from.length)], col: WALK_COL[Math.floor(Math.random() * WALK_COL.length)], hat: Math.random() < 0.7 ? hats[Math.floor(Math.random() * hats.length)] : null, spent: 0 };
 }

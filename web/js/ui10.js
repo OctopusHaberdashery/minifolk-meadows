@@ -8,8 +8,8 @@ function pseudoWhyNot(type, x, y) {
   const i = idx(x, y);
   if (y >= MH0 && isSouth(i) && !southOpen()) return 'Nobody has found a way across the river yet';
   if (type === 'bridge') return S.cover[i] !== COVER.WATER ? 'A footbridge goes on water' : 'Start from the bank: a footbridge has to join dry land or the bridge already laid';
-  if (type === 'turf') return S.cover[i] !== COVER.WATER ? 'That is not water' : isRiver(x, y) ? 'The river is too strong to fill in' : 'An angler or the ducks are using that water';
-  if (type === 'pond') return 'A pond needs open grass, and must not cut anyone off';
+  if (type === 'turf') return S.cover[i] !== COVER.WATER ? 'That is not water' : isRiver(x, y) ? 'The river is too strong to fill in' : 'An angler or the ' + HERD.duckhouse.many + ' are using that water';
+  if (type === 'pond') return 'A ' + wtx('pond') + ' needs open ground, and must not cut anyone off';
   return 'That spot needs clear, empty ground';
 }
 // a footbridge can't be taken up from under somebody's feet
@@ -62,7 +62,7 @@ function familyHtml() {
   for (const P of pairs) if (!done.has(P) && !hasParents(byId(P.a)) && !hasParents(byId(P.b))) { const t = branch(P); if (t) { h += `<div class="card">${t}</div>`; n++; } }
   for (const P of pairs) if (!done.has(P)) { const t = branch(P); if (t) h += `<div class="card">${t}</div>`; }
   const born = S.minifolks.filter(m => m.homeborn).length;
-  return `<p class="s">${pairs.length} ${pairs.length === 1 ? 'couple' : 'couples'} · ${born} Minifolk born on the meadow. Tap a name to find them.</p>` + h;
+  return `<p class="s">${pairs.length} ${pairs.length === 1 ? 'couple' : 'couples'} · ${born} Minifolk born in the ${wtx('place')}. Tap a name to find them.</p>` + h;
 }
 const _jBody10 = PANELS.journal.body, _jSig10 = PANELS.journal.sig, _jAct10 = PANELS.journal.act;
 PANELS.journal.body = p => p.tab === 'family' ? familyHtml() : _jBody10(p);
@@ -192,7 +192,7 @@ PANELS.build.body = p => {
   if (p.tab !== 'village') return _buildBody10(p);
   const n = villageHomes().length;
   return `<div class="card" style="background:#f3f7e6"><div class="row"><div class="grow"><div class="t">${n ? VTIERS[villageTier()].name + ': ' + n + (n === 1 ? ' family' : ' families') : 'Nobody has settled here yet'}</div>
-    <div class="s">The meadow's Charm (${CHARM}) will keep ${housesAllowed()} of ${BUILDINGS.house.max} families. Every third day is market day, when they buy from your stall.</div></div><button class="btn sm" data-a="open" data-v="village">The village</button></div></div>` + _buildBody10(p);
+    <div class="s">The ${wtx('place')}'s Charm (${CHARM}) will keep ${housesAllowed()} of ${BUILDINGS.house.max} families. Every third day is market day, when they buy from your stall.</div></div><button class="btn sm" data-a="open" data-v="village">The village</button></div></div>` + _buildBody10(p);
 };
 const vPic = (f, w) => `<img src="${minifolkURL(f.col, 'founder', f.hat)}" style="width:${w}rem;height:${(w * 1.13).toFixed(2)}rem">`;
 const stallPrice = (id, fav) => sellPrice(id) * (1 + stallPrem() * (fav ? 2 : 1));
@@ -210,12 +210,12 @@ PANELS.village = {
     const V = village(), homes = villageHomes(), tier = villageTier(), slots = stallSlots(), goods = stallGoods();
     let h = '';
     if (!homes.length) {
-      h += `<p class="p">A pretty, well-kept meadow draws people who want to live by it. Build a <b>Settler's House</b> (Build → Village) and a family will move in. They buy from your stall on market days, and lend a hand at every workshop within ${HOUSE_REACH} tiles of their house, which then works ${Math.round(HOUSE_HELP * 100)}% faster.</p>
+      h += `<p class="p">A pretty, well-kept ${wtx('place')} draws people who want to live by it. Build a <b>Settler's House</b> (Build → Village) and a family will move in. They buy from your stall on market days, and lend a hand at every workshop within ${HOUSE_REACH} tiles of their house, which then works ${Math.round(HOUSE_HELP * 100)}% faster.</p>
         <p class="s">Each house takes ${HOUSE_WOOD} wood and ${HOUSE_STONE} stone as well as coins. The first family comes for the asking; each one after that wants ${CHARM_PER_HOUSE} more Charm.</p>`;
       return h + `<button class="btn" data-a="vbuild">${iconImg('hammer')} Build → Village</button>`;
     }
     const next = VTIERS[tier + 1];
-    h += `<p class="s">${next ? `${next.n - homes.length} more ${next.n - homes.length === 1 ? 'family' : 'families'} and this becomes a <b>${next.name}</b>: one more place on the stall, and the villagers pay ${Math.round(STALL_PREM_TIER * 100)}% more.` : 'A proper town, as big as the meadow can hold.'}
+    h += `<p class="s">${next ? `${next.n - homes.length} more ${next.n - homes.length === 1 ? 'family' : 'families'} and this becomes a <b>${next.name}</b>: one more place on the stall, and the villagers pay ${Math.round(STALL_PREM_TIER * 100)}% more.` : `A proper town, as big as the ${wtx('place')} can hold.`}
       ${bCount('house') < BUILDINGS.house.max ? (bCount('house') >= housesAllowed() ? ` The next family is waiting for <b>${bCount('house') * CHARM_PER_HOUSE} Charm</b> (now ${CHARM}).` : ' There is room for another family now.') : ''}</p>`;
     // market day
     h += `<div class="sec">Market day</div><div class="card"><div class="t">${marketLine()}</div>
@@ -288,7 +288,7 @@ onExtraEvent = function (e) {
       else toast(`🏡 The <b>${esc(b.fam.name)}</b> family have moved in. They are fond of ${iconImg(b.fam.fav, 'sm')}<b>${ITEM[b.fam.fav] ? ITEM[b.fam.fav].name : ''}</b>.`);
       return true;
     }
-    case 'vtier': celebrate({ title: `Your meadow has a ${VTIERS[e.tier].name}`, sub: `One more place on the market stall, and the villagers now pay ${Math.round(stallPrem() * 100)}% over the usual price`, emoji: e.tier === 3 ? '🏘' : '🏡', conf: 140, sfx: 'level' }); return true;
+    case 'vtier': celebrate({ title: `Your ${wtx('place')} has a ${VTIERS[e.tier].name}`, sub: `One more place on the market stall, and the villagers now pay ${Math.round(stallPrem() * 100)}% over the usual price`, emoji: e.tier === 3 ? '🏘' : '🏡', conf: 140, sfx: 'level' }); return true;
     case 'mktopen': toast(stallGoods().length ? '🧺 <b>Market day!</b> The villagers are on their way to your stall.' : '🧺 <b>Market day!</b> Your stall is empty: tap the Market day pill to set something out.'); AUDIO.sfx('chirp'); return true;
     case 'mktclose': if (e.n) toast(`🧺 Market day is over. The villagers bought <b>${fmt(e.n)}</b> things for ${iconImg('coin', 'sm')}<b>${fmt(e.v)}</b>.`); else toast('🧺 Market day is over. Nothing was sold from the stall this time.'); return true;
     case 'cart': return true;

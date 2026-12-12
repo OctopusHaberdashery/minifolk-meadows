@@ -282,7 +282,7 @@ function onExtraEvent(e) {
         hat: () => `Found a <b>${HATS.find(h => h.id === e.id).name}</b>! Dress up a Minifolk from their panel.`,
         seed: () => `Found a <b>${ITEM[e.id].name}</b>! Plant it from Build → Trees.`,
       }[e.what];
-      toast(msg(), false, e.what === 'coins' ? 'coin' : e.what === 'produce' ? e.id : e.what === 'relic' ? 'relic_' + e.id : e.what === 'hat' ? 'hat_' + e.id : e.what === 'seed' ? e.id : e.what === 'lure' ? 'minnow' : 'star');
+      toast(msg(), false, e.what === 'coins' ? 'coin' : e.what === 'produce' ? e.id : e.what === 'relic' ? 'relic_' + e.id : e.what === 'hat' ? 'hat_' + e.id : e.what === 'seed' ? e.id : e.what === 'lure' ? tw('minnow') : 'star');
       return true;
     }
     case 'journal': AUDIO.sfx('level'); toast(`📖 Journal milestone! <b>${rewardText(JOURNAL[e.i].r)}</b>`, false, 'journal'); return true;
@@ -295,21 +295,36 @@ function onExtraEvent(e) {
   return false;
 }
 
-// ---------------------------------------------------------------- legacy: a new meadow after the Fair
-function openLegacy() {
+// ---------------------------------------------------------------- legacy: moving on after the Fair
+// Once the Fair (or the cove's Feast) is won, a homestead can stay and farm for ribbons, or move on: to Papaya Cove,
+// where every crop, tree and animal is new, or to a fresh meadow. The new place starts from nothing but a Legacy
+// (+10% growth and prices for each one won) and the hats; the old homestead stays saved in its slot.
+const coveOpen = () => !!SET.coveOpen || [1, 2, 3].some(s => { const d = readSlot(s); return d && (d.won || d.world === 'cove'); });
+const PLACES = {
+  cove: { icon: 'papaya', name: 'Papaya Cove', s: 'A tropical lagoon ringed by jungle. Turmeric to coffee, guinea fowl and water buffalo, geese, jewel bees, coconut palms: all new.' },
+  meadow: { icon: 'carrot', name: 'Minifolk Meadows', s: 'Green fields, woods and a pond. Carrots to cocoa, hens and cows, ducks, bees and oaks.' },
+};
+function pickPlace(go, back, title) {
+  modal(`<h2>${title || 'Where to?'}</h2>${['cove', 'meadow'].map(w => `<div class="card slot">${iconImg(PLACES[w].icon, 'xl')}<div class="grow"><div class="t">${PLACES[w].name}</div><div class="s">${PLACES[w].s}</div></div>
+    <button class="btn sm green" data-a="go" data-v="${w}">Choose</button></div>`).join('')}<div class="btns"><button class="btn" data-a="back">Back</button></div>`,
+    (a, v) => { if (a === 'go') go(v); else if (a === 'back') (back || closeModal)(); });
+}
+function openMove() { saveGame(); pickPlace(w => openLegacy(w), null, 'Move on to…'); }
+function openLegacy(world) {
   saveGame();
-  const legacy = (S.legacy || 0) + 1, hats = S.hats.slice(), cur = S.slot;
+  world = world || 'meadow';
+  const legacy = (S.legacy || 0) + 1, hats = S.hats.slice(), cur = S.slot, where = PLACES[world].name;
   const rows = [1, 2, 3].map(s => {
     const inf = slotInfo(s), mine = s === cur;
-    return `<div class="card slot">${inf ? iconImg(inf.crop, 'xl') : iconImg('soil', 'xl')}<div class="grow"><div class="t">Homestead ${s}${mine ? ' (this one)' : ''}</div><div class="s">${inf ? inf.text : 'Empty meadow'}</div></div>
+    return `<div class="card slot">${inf ? iconImg(inf.crop, 'xl') : iconImg('soil', 'xl')}<div class="grow"><div class="t">Homestead ${s}${mine ? ' (this one)' : ''}</div><div class="s">${inf ? inf.where + ' · ' + inf.text : 'Empty'}</div></div>
       ${mine ? '' : `<button class="btn sm ${inf ? 'red' : 'green'}" data-a="pick" data-v="${s}">${inf ? 'Replace' : 'Start here'}</button>`}</div>`;
   }).join('');
-  modal(`<h2>New meadow with Legacy ${legacy}</h2><p class="p">Your new homestead starts fresh with <b>+${legacy * 10}%</b> crop growth and sell prices, and all your hats. Pick an empty slot (this homestead stays saved).</p>${rows}
-    <div class="btns"><button class="btn" data-a="back">Not yet</button></div>`, (a, v) => {
-    if (a === 'back') { closeModal(); return; }
+  modal(`<h2>${where}, with Legacy ${legacy}</h2><p class="p">Your new homestead starts fresh with <b>+${legacy * 10}%</b> crop growth and sell prices, and all your hats. Pick a slot (this homestead stays saved).</p>${rows}
+    <div class="btns"><button class="btn" data-a="back">Back</button></div>`, (a, v) => {
+    if (a === 'back') { openMove(); return; }
     if (a !== 'pick') return;
-    const go = () => { closeModal(); startGame(+v, true, { legacy, hats }); toast(`A new meadow! Legacy ${legacy}: +${legacy * 10}% growth and prices`, false, 'ribbon'); };
-    if (readSlot(+v)) modal(`<h2>Replace Homestead ${v}?</h2><p class="p">That save will be lost.</p><div class="btns"><button class="btn" data-a="no">Cancel</button><button class="btn red" data-a="yes">Replace</button></div>`, b => { if (b === 'yes') go(); else openLegacy(); });
+    const go = () => { closeModal(); startGame(+v, true, { legacy, hats, world }); toast(`Welcome to ${where}! Legacy ${legacy}: +${legacy * 10}% growth and prices`, false, 'ribbon'); };
+    if (readSlot(+v)) modal(`<h2>Replace Homestead ${v}?</h2><p class="p">That save will be lost.</p><div class="btns"><button class="btn" data-a="no">Cancel</button><button class="btn red" data-a="yes">Replace</button></div>`, b => { if (b === 'yes') go(); else openLegacy(world); });
     else go();
   });
 }

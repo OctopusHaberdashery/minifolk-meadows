@@ -74,6 +74,7 @@ const CROPS = [
   { id: 'watercress', name: 'Watercress', grow: 90,  sea: [0, 1, 2, 3], col: '#6fc04a', leaf: '#4f9a3a', south: 1, minifolk: { speed: 3.0, carry: 5,  work: 1.5, col: '#74c452', trait: 'Peppery' } },
   { id: 'reed',       name: 'Reed',       grow: 210, sea: [0, 1, 2, 3], col: '#b89a5a', leaf: '#7a9a4a', south: 1, minifolk: { speed: 2.8, carry: 9,  work: 1.6, col: '#bfa264', trait: 'Supple' } },
   { id: 'cloudberry', name: 'Cloudberry', grow: 380, sea: [0, 1, 2, 3], col: '#f2a83a', leaf: '#5a8a3a', south: 1, minifolk: { speed: 3.4, carry: 8,  work: 1.9, col: '#f0aa42', trait: 'Golden' } },
+  ...COVE.crops,        // Papaya Cove's own crops (cove.js)
 ];
 // How many times one planting can be harvested, and how fast it regrows afterwards (fraction of
 // the first grow time), loosely based on how each crop really grows. 0 harvests = perennial (forever).
@@ -96,6 +97,7 @@ const REGROW = {
   watercress: [4, 0.4], reed: [0, 0.6], cloudberry: [0, 0.5],
   blueberry: [0, 0.5], hops: [0, 0.6], tea: [0, 0.3], cranberry: [0, 0.6], juniper: [0, 0.8], lavender: [0, 0.6],
 };
+Object.assign(REGROW, COVE.regrow);
 CROPS.forEach(c => {
   c.price = Math.max(2, Math.round(c.grow / 13)); c.mc = c.minifolk.carry >= 12 ? 6 : 8;
   const r = REGROW[c.id] || [1];
@@ -112,6 +114,7 @@ const FLOWERS = [
   { id: 'marigold', name: 'Marigold',     grow: 80,  col: '#f29a1a', leaf: '#5a9a3a', lvl: 7,  bee: 0.15 },
   { id: 'borage',   name: 'Borage',       grow: 110, col: '#5a7ae8', leaf: '#6a9a5a', lvl: 10, bee: 0.2 },
   { id: 'poppy',    name: 'Poppy',        grow: 140, col: '#e8402a', leaf: '#5a9a4a', lvl: 14, bee: 0.25 },
+  ...COVE.flowers,
 ];
 FLOWERS.forEach(f => { Object.assign(f, { flower: true, harvests: 0, regrow: f.grow, price: 0 }); CROP[f.id] = f; });
 
@@ -230,6 +233,7 @@ const GOODS = [
   { id: 'reedmat',      name: 'Reed Mat',         icon: { t: 'reedmat' } },
   { id: 'cloudjam',     name: 'Cloudberry Jam',   icon: { t: 'jar', c: '#f2a83a' } },
   { id: 'cloudcordial', name: 'Cloudberry Cordial', icon: { t: 'bottle', c: '#f6c050' } },
+  ...COVE.goods,
 ];
 const GOOD = Object.fromEntries(GOODS.map(g => [g.id, g]));
 
@@ -375,6 +379,7 @@ const RECIPES = [
   { id: 'r_cloudjam',  at: 'kettle',  in: { cloudberry: 4, sugar: 1 },              out: ['cloudjam', 1],   t: 110,  lvl: 7 },
   { id: 'r_cloudcord', at: 'juicer',  in: { cloudberry: 5 },                        out: ['cloudcordial', 1], t: 90, lvl: 11 },
 ];
+RECIPES.push(...coveRecipes(RECIPES));      // every meadow recipe has a cove twin (cove.js)
 const RECIPE = Object.fromEntries(RECIPES.map(r => [r.id, r]));
 
 // ---------------------------------------------------------------- fish
@@ -398,6 +403,7 @@ const FISH = [
   { id: 'salmon',   name: 'Salmon',          rar: 'epic',      base: 1.6,  minLv: 6,  price: 70,  xp: 25, cm: 76, look: { c: '#7a8aa0', b: '#f0a080', len: 1.2, spots: 1 } },
   { id: 'sturgeon', name: 'Sturgeon',        rar: 'epic',      base: 0.8,  minLv: 9,  price: 120, xp: 35, cm: 160, look: { c: '#6a6a7a', b: '#b8b8c0', len: 1.5, ridge: 1 } },
   { id: 'koi',      name: 'Golden Koi',      rar: 'legendary', base: 0.25, minLv: 12, price: 400, xp: 80, cm: 60, look: { c: '#f2a020', b: '#fff6e0', patches: 1, shine: 1 } },
+  ...COVE.fish,
 ];
 const FISHMAP = Object.fromEntries(FISH.map(f => [f.id, f]));
 const FISH_LV_MAX = 20;
@@ -408,7 +414,7 @@ const FARM_GOODS = [
   { id: 'eggs',       name: 'Eggs',       price: 8 },
   { id: 'milk',       name: 'Milk',       price: 10 },
   { id: 'honey',      name: 'Honey',      price: 14 },
-  { id: 'fertilizer', name: 'Fertilizer', price: 2 },
+  { id: 'fertilizer', name: 'Fertilizer', price: 2, w: '*' },      // w: '*' = found in every place
   { id: 'beeswax',    name: 'Beeswax',    price: 9 },
   { id: 'duckeggs',   name: 'Duck Eggs',  price: 9 },
   { id: 'feathers',   name: 'Feathers',   price: 4 },
@@ -418,8 +424,9 @@ const FARM_GOODS = [
   { id: 'withies',    name: 'Willow Withies', price: 6 },
   { id: 'resin',      name: 'Pine Resin', price: 14 },
   // what clearing the land leaves behind (see world7.js)
-  { id: 'wood',       name: 'Wood',       price: 3 },
-  { id: 'stone',      name: 'Stone',      price: 5 },
+  { id: 'wood',       name: 'Wood',       price: 3, w: '*' },
+  { id: 'stone',      name: 'Stone',      price: 5, w: '*' },
+  ...COVE.farm,
 ];
 // trees grow from seedlings bought at the market or found while clearing the woods
 const TREES = [
@@ -428,6 +435,7 @@ const TREES = [
   { id: 'pinetree',   seed: 'seed_pine',   name: 'Pine Tree',   seedName: 'Pine Seedling',   buy: 350, prod: 'resin',    kind: 'pine' },
   { id: 'willowtree', seed: 'seed_willow', name: 'Willow Tree', seedName: 'Willow Cutting',  buy: 450, prod: 'withies',  kind: 'willow' },
   { id: 'mapletree',  seed: 'seed_maple',  name: 'Maple Tree',  seedName: 'Maple Seedling',  buy: 600, prod: 'maplesap', kind: 'maple' },
+  ...COVE.trees,
 ];
 const TREE_GROW = 1500;   // seconds for a seedling to grow up and start producing
 
@@ -558,6 +566,8 @@ const LEVELS = [
   { crop: null, fair: true, req: { cake: 25, hotcocoa: 25, gin: 20, whiskey: 20, brandy: 20, quilt: 20, kimchi: 60, jam: 60, beer: 80, wine: 30 } },
 ];
 LEVELS.forEach(l => { if (l.req) for (const k in l.req) l.req[k] = Math.max(1, Math.round(l.req[k] * PACE)); });
+// the same climb in each place: the cove's levels ask for the cove twin of whatever the meadow's ask for
+const WORLD_LEVELS = { meadow: LEVELS.slice(), cove: coveLevels(LEVELS) };
 
 // ---------------------------------------------------------------- upgrades
 const UPGRADES = [

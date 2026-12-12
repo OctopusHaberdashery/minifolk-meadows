@@ -231,7 +231,7 @@ function questRaw(q) {
 }
 const QUEST_REL = { bank: 1, sell: 1, clear: 1, orders: 1, craft: 1, fish: 1, made: 1 };
 const questHave = q => Math.max(0, Math.min(q.n, questRaw(q) - (q.base || 0)));
-const questFrac = q => q.k === 'level' && q.n === 1 ? (S.level >= 1 ? 1 : Math.min(0.99, (S.lifetime.carrot || 0) / 25)) : questHave(q) / q.n;
+const questFrac = q => q.k === 'level' && q.n === 1 ? (S.level >= 1 ? 1 : Math.min(0.99, (S.lifetime[LEVELS[0].crop] || 0) / 25)) : questHave(q) / q.n;
 const questDone = q => q.k === 'level' ? S.level >= q.n : questRaw(q) - (q.base || 0) >= q.n;
 function questText(Q) {
   if (Q.i < QUEST_LINE.length) return QUEST_LINE[Q.i].tx;
@@ -304,8 +304,8 @@ function newVisitor() {
   const W = Math.max(80, base * 2, Math.min(base * 8, Math.round(earnRate(1800) / 8)));
   const hats = FIND_HATS.filter(h => !S.hats.includes(h));
   const gift = pickW([[{ k: 'coins', n: W }, 4], [{ k: 'fert', n: 8 }, bUnlocked('compost') ? 2 : 0], [{ k: 'decor', id: FOUND_DECOR[(Math.random() * FOUND_DECOR.length) | 0] }, 2],
-    [{ k: 'seed', id: TREES[(Math.random() * TREES.length) | 0].seed }, bUnlocked('oaktree') ? 2 : 0], [{ k: 'hat', id: hats[(Math.random() * hats.length) | 0] }, hats.length ? 1 : 0]]);
-  const pool = orderPool(), pick = pool.length ? pickW(pool.map(p => [p, p.w])) : { id: 'carrot', q: 10 };
+    [{ k: 'seed', id: TREES[(Math.random() * TREES.length) | 0].seed }, bUnlocked(tw('oaktree')) ? 2 : 0], [{ k: 'hat', id: hats[(Math.random() * hats.length) | 0] }, hats.length ? 1 : 0]]);
+  const pool = orderPool(), pick = pool.length ? pickW(pool.map(p => [p, p.w])) : { id: LEVELS[0].crop, q: 10 };
   const n = Math.max(2, Math.round(pick.q * 1.6));
   return { day: dayKey(), who: (Math.random() * VISITORS.length) | 0, gift, got: false, req: { [pick.id]: n }, reward: Math.max(W, Math.round(sellPrice(pick.id) * n * 4)), done: false };
 }

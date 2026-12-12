@@ -93,7 +93,7 @@ const goalRows = pr => pr.parts.map(p => `<button class="req" data-a="rcp" data-
 PANELS.goals.body = () => {
   const card = L => {
     const lv = LEVELS[L], done = L <= S.level, cur = L === S.level + 1, pr = levelProgress(L);
-    const title = lv.fair ? 'Grand Harvest Fair' : CROP[lv.crop].name, newB = Object.keys(BUILDINGS).filter(t => BUILDINGS[t].lvl === L && !BUILDINGS[t].site).map(t => BUILDINGS[t].name);
+    const title = lv.fair ? wtx('fair') : CROP[lv.crop].name, newB = Object.keys(BUILDINGS).filter(t => BUILDINGS[t].lvl === L && !BUILDINGS[t].site).map(t => BUILDINGS[t].name);
     return `<div class="card ${done || cur ? 'sel' : 'locked'}"><div class="row">${lv.fair ? iconImg('star', 'lg') : iconImg(lv.crop, 'lg')}<div class="grow"><div class="t">${cur ? 'Now: ' : ''}Level ${L + 1}: ${title} ${done ? '✓' : ''}</div>
       ${newB.length ? `<div class="s">Also unlocks: ${newB.join(', ')}</div>` : ''}</div></div>${done || !pr ? '' : '<div style="margin-top:.3rem">' + goalRows(pr) + '</div>'}</div>`;
   };

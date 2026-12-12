@@ -144,7 +144,7 @@ tapFeel = function (w, t, sx, sy) {
   for (const k of S.kids || []) if (!k.in && Math.hypot(k.x - w.x, k.y - 9 - w.y) < 16) { k.hop = 0.5; k.emo = { k: 'heart', t: 1.6 }; AUDIO.sfx('peep'); openKid(k); return true; }
   let best = null, bd = 13;
   for (const a of S.acorns || []) { if (a.fall > 0) continue; const d = Math.hypot(a.x - w.x, a.y - 3 - w.y); if (d < bd) { bd = d; best = a; } }
-  if (best) { takeAcorn(best); invAdd('acorns', 1); addPart({ type: 'float', x: best.x, y: best.y - 16, vy: -24, max: 0.9, icon: 'acorns', text: '+1' }); AUDIO.sfx('pop'); return true; }
+  if (best) { takeAcorn(best); invAdd(tw('acorns'), 1); addPart({ type: 'float', x: best.x, y: best.y - 16, vy: -24, max: 0.9, icon: tw('acorns'), text: '+1' }); AUDIO.sfx('pop'); return true; }
   return _tf6(w, t, sx, sy);
 };
 
@@ -152,16 +152,16 @@ tapFeel = function (w, t, sx, sy) {
 const _mt6 = minifolkTask;
 minifolkTask = function (m) {
   const t = m && m.task;
-  if (t && t.type === 'gather') return 'Picking up acorns';
+  if (t && t.type === 'gather') return wtx('gather');
   if (t && t.type === 'court') { const o = minifolkById(t.o); return 'Spending a moment with ' + (o ? o.name : 'a sweetheart'); }
   return _mt6(m);
 };
 const _ps6 = procStatus;
 procStatus = function (b) {
-  if (b && b.type === 'oaktree' && treeGrown(b) && b.recipe && b.phase === 'work') {
-    if (oakLaden(b)) return 'Heavy with acorns. They\'ll fall once the ones underneath are picked up';
+  if (b && b.type === tw('oaktree') && treeGrown(b) && b.recipe && b.phase === 'work') {
+    if (oakLaden(b)) return wtx('nutHeavy');
     const r = RECIPE[b.recipe], f = b.t / r.t;
-    return (f < 0.15 ? 'In catkin' : f < 0.6 ? 'Acorns swelling' : 'Acorns browning') + '… they drop in ' + fmtTime((r.t - b.t) / craftMult());
+    return wtx('nutStages')[f < 0.15 ? 0 : f < 0.6 ? 1 : 2] + '… they drop in ' + fmtTime((r.t - b.t) / craftMult());
   }
   return _ps6(b);
 };

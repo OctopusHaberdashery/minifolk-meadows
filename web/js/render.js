@@ -335,13 +335,13 @@ R.onEvent = function (e) {
     }
     case 'find': {
       const { x, y } = tileC(e.i);
-      const icon = e.what === 'coins' ? 'ui_coin' : e.what === 'produce' ? e.id : e.what === 'relic' ? 'ui_relic_' + e.id : e.what === 'lure' ? 'minnow' : e.what === 'hat' ? 'ui_hat_' + e.id : e.what === 'seed' ? e.id : 'ui_star';
+      const icon = e.what === 'coins' ? 'ui_coin' : e.what === 'produce' ? e.id : e.what === 'relic' ? 'ui_relic_' + e.id : e.what === 'lure' ? tw('minnow') : e.what === 'hat' ? 'ui_hat_' + e.id : e.what === 'seed' ? e.id : 'ui_star';
       for (let k = 0; k < 14; k++) addPart({ type: 'spark', x: x + (Math.random() - 0.5) * 30, y: y - 10 - Math.random() * 24, max: 1.1, size: 6 });
       addPart({ type: 'float', x: x + 8, y: y - 26, vy: -22, max: 2.2, icon, text: e.n && e.what !== 'lure' ? '+' + fmt(e.n) : '!' });
       AUDIO.sfx('ding'); break;
     }
     case 'fert': { const { x, y } = tileC(e.i); for (let k = 0; k < 7 * pq + 2; k++) addPart({ type: 'chip', x: x + (Math.random() - 0.5) * 24, y: y - 4, vx: (Math.random() - 0.5) * 40, vy: -40 - Math.random() * 30, g: 220, max: 0.6, col: k % 3 ? '#4a3020' : '#7cc24a', size: 1.6 }); break; }
-    case 'nibble': { const { x, y } = tileC(e.i); for (let k = 0; k < 8; k++) addPart({ type: 'chip', x: x + (Math.random() - 0.5) * 20, y: y - 4, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 30, g: 200, max: 0.6, col: CROP[S.plots[e.i] ? S.plots[e.i].crop : 'carrot'].leaf, size: 1.6 }); AUDIO.sfx('pop'); break; }
+    case 'nibble': { const { x, y } = tileC(e.i); for (let k = 0; k < 8; k++) addPart({ type: 'chip', x: x + (Math.random() - 0.5) * 20, y: y - 4, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 30, g: 200, max: 0.6, col: CROP[S.plots[e.i] ? S.plots[e.i].crop : LEVELS[0].crop].leaf, size: 1.6 }); AUDIO.sfx('pop'); break; }
     case 'stolen': { const { x, y } = tileC(e.i); addPart({ type: 'float', x, y: y - 20, vy: -24, max: 1.4, icon: e.crop, text: '-1' }); break; }
     case 'dropped': addPart({ type: 'float', x: e.x, y: e.y - 14, vy: -20, max: 1.4, icon: e.crop, text: '+1' }); break;
     case 'scare': case 'pounce': for (let k = 0; k < 5; k++) addPart({ type: 'poof', x: e.x + (Math.random() - 0.5) * 16, y: e.y - 4, max: 0.6, size: 7 }); break;

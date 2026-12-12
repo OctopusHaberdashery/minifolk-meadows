@@ -125,7 +125,7 @@ PANELS.proc.body = p => {
   if (!H) return (SHOP_UP[b.type] ? shopCard(b) : '') + _procBody8(p);
   const n = herdOf(b), full = n >= H.max, c = herdCost(b), pct = Math.round((herdMult(b) - 1) * 100), pond = H.where === 'pond';
   return `<div class="card"><div class="row"><span style="font-size:1.9rem">${H.emoji}</span><div class="grow"><div class="t">${n} ${n === 1 ? H.one : H.many} <span class="s">of ${H.max}</span></div>
-    <div class="s">${pct ? `${ITEM[H.out].name} ${H.out === 'milk' ? 'comes' : 'come'} <b>${pct}% faster</b>.` : pond ? `They're out on the pond.` : `They're out in the yard.`} ${full ? (pond ? 'The pond is full.' : 'The yard is full.') : `Each extra ${H.one} adds ${Math.round(H.each * 100)}%.`}</div></div>
+    <div class="s">${pct ? `${ITEM[H.out].name} ${(TWIN_BACK[H.out] || H.out) === 'milk' ? 'comes' : 'come'} <b>${pct}% faster</b>.` : pond ? `They're out on the ${wtx('pond')}.` : `They're out in the yard.`} ${full ? (pond ? 'The pond is full.' : 'The yard is full.') : `Each extra ${H.one} adds ${Math.round(H.each * 100)}%.`}</div></div>
     ${full ? '' : `<button class="btn sm green ${S.coins < c ? 'dis' : ''}" data-a="herd">${iconImg('coin', 'sm')}${fmt(c)}<br>Buy a ${H.one}</button>`}</div></div>` + (SHOP_UP[b.type] ? shopCard(b) : '') + _procBody8(p);
 };
 PANELS.proc.act = (a, v, P, el) => {

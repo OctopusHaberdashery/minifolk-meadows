@@ -7,7 +7,7 @@ let lastFrame = 0, acc = 0, autosaveT = 0, running = true, fpsT = 0, fpsN = 0, w
 
 function startGame(slot, fresh, opts) {
   closeModal(); closePanel(); setMode(null);
-  if (fresh || !loadGame(slot)) newGame(slot);
+  if (fresh || !loadGame(slot)) { setWorld(fresh && opts && opts.world); newGame(slot); }      // a new homestead is in the meadow unless it set out for somewhere else
   // a legacy meadow: a permanent bonus for each Fair won, and the hats come along
   if (fresh && opts && opts.legacy) { S.legacy = opts.legacy; S.hats = Array.from(new Set(S.hats.concat(opts.hats || []))); }
   SET.lastSlot = slot; saveSettings();
@@ -29,6 +29,7 @@ function toTitle() {
   buildTitleMenu();
 }
 function demoWorld() {
+  setWorld('meadow');
   newGame(-1);
   // give the demo some life: a few extra plots, minifolks, a creator and a mill
   for (let k = 0; k < 6; k++) makePlot(idx(CX - 4 + k % 3, CY + 2 + Math.floor(k / 3)), k < 3 ? 'wheat' : 'strawberry', true);

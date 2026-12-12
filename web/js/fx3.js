@@ -185,7 +185,7 @@ R.onEvent = function (e) {
     case 'acorngone': if (onView(e.x, e.y)) addPart({ type: 'poof', x: e.x, y: e.y - 2, max: 0.5, size: 4 }); break;
     case 'pickup':
       if (e.m) FX.hop[e.m] = R.time;
-      if (onView(e.x, e.y)) { addPart({ type: 'float', x: e.x, y: e.y - 16, vy: -24, max: 0.9, icon: 'acorns', text: '+1' }); AUDIO.sfx('pop'); }
+      if (onView(e.x, e.y)) { addPart({ type: 'float', x: e.x, y: e.y - 16, vy: -24, max: 0.9, icon: tw('acorns'), text: '+1' }); AUDIO.sfx('pop'); }
       break;
     case 'spark': { const a = minifolkById(e.a), b = minifolkById(e.b); if (a && b) { FX.heart(a.x, a.y - 40, 2, 8); FX.heart(b.x, b.y - 40, 2, 8); } break; }
     case 'inlove': { const a = minifolkById(e.a), b = minifolkById(e.b); if (a && b) { FX.heart((a.x + b.x) / 2, (a.y + b.y) / 2 - 34, 12, 46); FX.cheer[a.id] = R.time + 2.6; FX.cheer[b.id] = R.time + 2.6; } break; }

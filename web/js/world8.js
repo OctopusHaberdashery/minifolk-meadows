@@ -94,7 +94,7 @@ function animalBatch(b) {
   }
   if (b.type === 'duckhouse') {
     const n = (Math.random() < 0.6 ? (Math.random() < 0.3 ? 2 : 1) : 0) + shopUp(b, 'preen');
-    if (n) invAdd('feathers', n);
+    if (n) invAdd(tw('feathers'), n);
   }
 }
 function buyShopUp(b, id) {

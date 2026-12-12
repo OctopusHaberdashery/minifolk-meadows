@@ -48,10 +48,10 @@ function shedAcorns(b) {
   emit({ t: 'shed', b: b.id, n: made });
   return true;
 }
-const oakLaden = b => b.type === 'oaktree' && b.phase === 'work' && !!b.recipe && b.t >= RECIPE[b.recipe].t;
+const oakLaden = b => b.type === tw('oaktree') && b.phase === 'work' && !!b.recipe && b.t >= RECIPE[b.recipe].t;
 // woodland oaks at the edge of the clearing let the odd acorn fall where a Minifolk is about to pass
 function wildAcorn() {
-  if (S.level < BUILDINGS.oaktree.lvl || !S.minifolks.length || !window.treeKind) return;
+  if (S.level < BUILDINGS[tw('oaktree')].lvl || !S.minifolks.length || !window.treeKind) return;
   let wild = 0; for (const a of S.acorns) if (!a.src) wild++;
   if (wild >= ACORN_WILD_MAX || S.acorns.length >= ACORN_MAX) return;
   const m = S.minifolks[(Math.random() * S.minifolks.length) | 0], mx = Math.floor(m.x / T), my = Math.floor(m.y / T);
@@ -89,9 +89,9 @@ function tickAcorns(dt) {
       a.fall = 0;
     }
     const i = tileOf(a);
-    if (!walkable(i)) { A.splice(j, 1); if (a.src) invAdd('acorns', 1); continue; }               // something was built on top of it
+    if (!walkable(i)) { A.splice(j, 1); if (a.src) invAdd(tw('acorns'), 1); continue; }               // something was built on top of it
     if (!busy[a.id] && S.playTime - a.t > (a.src ? 420 : 200)) {                                    // nobody could get to it
-      A.splice(j, 1); if (a.src) invAdd('acorns', 1); else emit({ t: 'acorngone', x: a.x, y: a.y });
+      A.splice(j, 1); if (a.src) invAdd(tw('acorns'), 1); else emit({ t: 'acorngone', x: a.x, y: a.y });
       continue;
     }
     if (!busy[a.id]) { (ACORN_TILE[i] || (ACORN_TILE[i] = [])).push(a); ACORN_FREE++; }
@@ -266,7 +266,7 @@ function tickKids(dt) {
       if (!a) { k.goal = 0; k.act = 0; continue; }
       if (!stepBeside(k, a.x, a.y, 1.6 * T * dt)) continue;
       if ((k.act += dt) < 0.7) continue;
-      k.act = 0; k.goal = 0; takeAcorn(a); invAdd('acorns', 1);
+      k.act = 0; k.goal = 0; takeAcorn(a); invAdd(tw('acorns'), 1);
       k.hop = 0.5; k.emo = { k: Math.random() < 0.5 ? 'note' : 'heart', t: 1.8 }; k.wait = 0.8;
       emit({ t: 'pickup', x: a.x, y: a.y, kid: 1 });
       continue;
@@ -295,7 +295,7 @@ function arrive6(m, t, dt) {
     if (!stepBeside(m, a.x, a.y, mSpeed(m) * T * dt)) return;
     m.act += dt * mWork(m);
     if (m.act < 0.55) return;
-    m.act = 0; takeAcorn(a); m.hand.push('acorns');
+    m.act = 0; takeAcorn(a); m.hand.push(tw('acorns'));
     emit({ t: 'pickup', x: a.x, y: a.y, m: m.id });
     m.task = null;
     if (m.hand.length < mCarry(m)) pickAcorn(m, tileOf(m), 6);        // and the next one, if it's close

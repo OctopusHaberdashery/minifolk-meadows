@@ -214,7 +214,7 @@ function newMinifolkWish() {
   const m = S.minifolks[(Math.random() * S.minifolks.length) | 0], opts = [];
   const hats = S.hats.filter(h => h !== m.hat && HAT_DRAW[h]);
   if (hats.length) opts.push([{ k: 'hat', a: hats[(Math.random() * hats.length) | 0], n: 1 }, 3]);
-  const crop = m.crop !== 'founder' && cropUnlocked(m.crop) ? m.crop : LEVELS[Math.max(0, S.level - ((Math.random() * 3) | 0))].crop || 'carrot';
+  const crop = m.crop !== 'founder' && cropUnlocked(m.crop) ? m.crop : LEVELS[Math.max(0, S.level - ((Math.random() * 3) | 0))].crop || LEVELS[0].crop;
   let have = 0; for (const k in S.plots) if (S.plots[k].crop === crop) have++;
   opts.push([{ k: 'crop', a: crop, n: Math.max(3, have + 2) }, 3]);
   for (const d of ['bench', 'lantern', 'flowers']) if (bUnlocked(d)) opts.push([{ k: 'decor', a: d, n: bReady(d) + 1 }, 1]);

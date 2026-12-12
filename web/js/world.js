@@ -36,7 +36,7 @@ function newGame(slot) {
   };
   genMap(seed);
   // starting layout
-  for (let y = CY - 1; y <= CY + 1; y++) for (let x = CX - 4; x <= CX - 2; x++) makePlot(idx(x, y), 'carrot', true);
+  for (let y = CY - 1; y <= CY + 1; y++) for (let x = CX - 4; x <= CX - 2; x++) makePlot(idx(x, y), LEVELS[0].crop, true);
   addBuilding('storehouse', CX + 1, CY - 3, true);
   addBuilding('market', CX + 1, CY + 1, true);
   for (let y = CY - 2; y <= CY + 2; y++) S.floor[idx(CX, y)] = FLOOR.PATH;
@@ -164,7 +164,7 @@ const canCap = m => 4 + 3 * upg('cans') + Math.floor(m.carry / 2);
 const hasWell = () => S.buildings.some(b => b.type === 'well');
 const craftMult = () => 1 + 0.12 * upg('copper') + JB.craft;
 const sellPrice = id => Math.max(1, Math.round(ITEM[id].price * (1 + 0.1 * upg('haggle') + JB.sell + MASTERY_SELL * masteryStars(id)) * legacyMult() * festSell()));
-const cropUnlocked = id => CROP[id] && CROP[id].south ? southOpen() : CROP[id] && CROP[id].flower ? S.level >= CROP[id].lvl : LEVELS.findIndex(l => l.crop === id) <= S.level;
+const cropUnlocked = id => CROP[id] && (CROP[id].w || 'meadow') !== WORLD ? false : CROP[id] && CROP[id].south ? southOpen() : CROP[id] && CROP[id].flower ? S.level >= CROP[id].lvl : LEVELS.findIndex(l => l.crop === id) <= S.level;
 const bUnlocked = t => BUILDINGS[t].lvl <= S.level;
 const recipeUnlocked = r => r.lvl <= S.level;
 // some goods need a crop that only grows across the river: nobody should ask for those before there is a way over
@@ -317,7 +317,7 @@ function place(type, x, y) {
   return true;
 }
 let _lastCrop = 'carrot';
-function lastPlotCrop() { return cropUnlocked(_lastCrop) ? _lastCrop : 'carrot'; }
+function lastPlotCrop() { return cropUnlocked(_lastCrop) ? _lastCrop : LEVELS[0].crop; }
 function ghOf(i) { return GHMAP && GHMAP[i] ? BMAP[GHMAP[i]] : null; }
 function moveBuilding(b, x, y) {
   if (BUILDINGS[b.type].walk || !canPlace(b.type, x, y, b)) return false;
@@ -852,7 +852,7 @@ function update(dt) {
       } else if (b.phase === 'work') {
         b.t += dt * craftMult() * workMult(b);
         if (b.t >= r.t) {
-          if (b.type === 'oaktree') shedAcorns(b);        // acorns fall to the ground instead of waiting in a pile (world6.js)
+          if (b.type === tw('oaktree')) shedAcorns(b);        // acorns fall to the ground instead of waiting in a pile (world6.js)
           else { b.phase = 'done'; b.out = r.out[1] + batchDone(b); S.stats.crafted += b.out; emit({ t: 'crafted', b: b.id }); }
         }
       }
@@ -948,6 +948,7 @@ function readSlot(slot) {
 }
 function loadGame(slot) {
   const d = readSlot(slot); if (!d) return false;
+  setWorld(d.world);          // the meadow or the cove: its crops, goods and levels (world12.js)
   d.cover = Uint8Array.from(d.cover.split('').map(Number));
   d.floor = Uint8Array.from(d.floor.split('').map(Number));
   growMap(d);                 // saves from before the river get the new land added (world11.js)

@@ -133,10 +133,10 @@ function updateHud() {
     let h;
     if (rp) h = `<div class="gt">${iconImg('ribbon')} Blue Ribbon <span>#${S.ribbon.n}</span><span style="margin-left:auto" class="s">${S.ribbons} won</span></div><div class="reqs">` +
       rp.parts.map(p => `<div class="req">${iconImg(p.id, 'sm')}<div class="bar ${p.have >= p.need ? '' : 'gold'}"><i style="width:${(p.have / p.need * 100).toFixed(1)}%"></i></div><span>${fmt(p.have)}/${fmt(p.need)}</span></div>`).join('') + '</div>';
-    else if (!pr) h = `<div class="gt">${iconImg('star')} Grand Harvest Fair complete! The meadow is yours.</div>`;
+    else if (!pr) h = `<div class="gt">${iconImg('star')} ${wtx('fairDone')}</div>`;
     else {
       const lv = LEVELS[nx];
-      const what = lv.fair ? `${iconImg('star')} Next: <span>Grand Harvest Fair</span>` : `${iconImg(lv.crop)} Next crop: <span>${CROP[lv.crop].name}</span>`;
+      const what = lv.fair ? `${iconImg('star')} Next: <span>${wtx('fair')}</span>` : `${iconImg(lv.crop)} Next crop: <span>${CROP[lv.crop].name}</span>`;
       h = `<div class="gt">${what}<span style="margin-left:auto" class="s">Lv ${S.level + 1}</span></div><div class="reqs">` +
         pr.parts.map(p => `<div class="req">${iconImg(p.id, 'sm')}<div class="bar ${p.have >= p.need ? '' : 'gold'}"><i style="width:${(p.have / p.need * 100).toFixed(1)}%"></i></div><span>${fmt(p.have)}/${fmt(p.need)}</span></div>`).join('') + '</div>';
     }
@@ -179,7 +179,7 @@ function setMode(m, extra) {
 
 // ---------------------------------------------------------------- tutorial hints
 const HINTS = [
-  { done: () => (S.lifetime.carrot || 0) >= 6, text: () => `Hi! I'm <b>Pip</b>. I'll plant and harvest these carrots and carry them to the storehouse. Watch them grow!` },
+  { done: () => (S.lifetime[LEVELS[0].crop] || 0) >= 6, text: () => wtx('pipFirst') },
   { done: () => S.buildings.some(b => b.type === 'creator'), text: () => `Sell carrots at the <b>Market</b> (tap the coins) and save up <b>${fmt(BUILDINGS.creator.cost)}</b> coins to build a <b>Minifolk Creator</b> from the Build menu.` },
   { done: () => S.minifolks.length >= 2, text: () => `Tap the <b>Minifolk Creator</b> and turn carrots into a brand-new Minifolk. Each crop makes a different kind!` },
   { done: () => S.level >= 1, text: () => `Bank <b>25 carrots</b> to unlock Wheat. Use <b>Clear</b> to cut back the brambles and <b>Build</b> more garden plots.` },
@@ -187,7 +187,7 @@ const HINTS = [
   { done: () => S.buildings.some(b => b.type === 'well'), text: () => `Tip: build a <b>Stone Well</b> from the Build menu. Minifolk will fill watering cans there, and watered crops grow 60% faster.` },
   { done: () => S.buildings.some(b => b.type === 'noticeboard') || S.level >= 6, text: () => `Build an <b>Orders Board</b> (Build → Homestead). Neighbours pin up orders that pay extra coins and prizes.` },
   { done: () => S.buildings.some(b => b.type === 'compost') || S.level >= 6, text: () => `A <b>Compost Bin</b> (Build → Farm) turns spent plants into fertilizer, which can double a harvest.` },
-  { done: () => S.buildings.some(b => b.type === 'dock') || S.level >= 7, text: () => `Optional: clear a path to a pond, build a <b>Fishing Dock</b> beside the water, then give a Minifolk the <b>Fish</b> job.` },
+  { done: () => S.buildings.some(b => b.type === 'dock') || S.level >= 7, text: () => `Optional: clear a path to a ${wtx('pond')}, build a <b>Fishing Dock</b> beside the water, then give a Minifolk the <b>Fish</b> job.` },
   { done: () => S.buildings.some(b => b.type === 'coop') || S.level >= 9, text: () => `Hens are here! A <b>Chicken Coop</b> (Build → Animals) turns wheat into eggs for new recipes.` },
 ];
 function updateHint() {
@@ -302,12 +302,12 @@ function minifolkTask(m) {
     case 'fill': return 'Filling a watering can at the well';
     case 'water': return 'Watering crops (' + m.can + ' left in can)';
     case 'fish': return m.path.length ? 'Walking to the dock' : 'Fishing (' + m.hand.length + '/' + mCarry(m) + ' caught)';
-    case 'mend': return m.path.length ? 'Hurrying to a chewed plant' : 'Shooing mice and tending a chewed plant';
+    case 'mend': return m.path.length ? 'Hurrying to a chewed plant' : (inCove() ? 'Shooing crabs' : 'Shooing mice') + ' and tending a chewed plant';
   }
   return '';
 }
 const costHtml = c => `<span class="cost ${S.coins < c ? 'no' : ''}">${iconImg('coin', 'sm')}${fmt(c)}</span>`;
-const lvName = L => LEVELS[L].crop ? CROP[LEVELS[L].crop].name : 'the Fair';
+const lvName = L => LEVELS[L].crop ? CROP[LEVELS[L].crop].name : wtx('fairThe');
 
 // --- build
 PANELS.build = {
@@ -392,7 +392,7 @@ function paintPlot(i) {
 const fishers = () => S.minifolks.filter(m => m.fish);
 PANELS.dock = {
   valid: p => !!BMAP[p.id],
-  head: () => `${iconImg('trout', 'lg')}<h2>Fishing Dock<small>Fishing level ${fishLevel()}</small></h2>`,
+  head: () => `${iconImg(tw('trout'), 'lg')}<h2>Fishing Dock<small>Fishing level ${fishLevel()}</small></h2>`,
   sig: p => fishLevel() + ':' + fishers().map(m => m.id).join(',') + ':' + (BMAP[p.id].claim || 0),
   body: p => {
     const b = BMAP[p.id], lv = fishLevel(), cur = S.fishXP || 0, lo = fishXpFor(lv), hi = fishXpFor(lv + 1);
@@ -695,7 +695,7 @@ PANELS.goals = {
     let h = `<p class="s">Everything your Minifolk carry into storage — harvested or crafted — counts toward goals. Selling doesn't take it back!</p>`;
     for (let L = 1; L < LEVELS.length; L++) {
       const lv = LEVELS[L], done = L <= S.level, cur = L === S.level + 1, pr = levelProgress(L);
-      const title = lv.fair ? 'Grand Harvest Fair' : CROP[lv.crop].name;
+      const title = lv.fair ? wtx('fair') : CROP[lv.crop].name;
       const newB = Object.keys(BUILDINGS).filter(t => BUILDINGS[t].lvl === L).map(t => BUILDINGS[t].name);
       h += `<div class="card ${done ? 'sel' : ''} ${!done && !cur ? 'locked' : ''}"><div class="row">${lv.fair ? iconImg('star', 'lg') : iconImg(lv.crop, 'lg')}<div class="grow"><div class="t">Level ${L + 1}: ${title} ${done ? '✓' : ''}</div>
         ${newB.length ? `<div class="s">Also unlocks: ${newB.join(', ')}</div>` : ''}</div></div>` +
@@ -756,8 +756,8 @@ $('panel').addEventListener('click', e => {
     case 'upg': { const u = UPGRADES.find(x => x.id === v); if (buyUpgrade(u)) { toast(u.name + ' upgraded!', false, 'ui_' + u.icon); AUDIO.sfx('buy'); } break; }
     case 'mfish': {
       const m = S.minifolks.find(x => x.id == v); m.fish = !m.fish; dropTask(m);
-      if (m.fish && !S.buildings.some(b => b.type === 'dock')) toast(m.name + ' will fish once you build a Fishing Dock by a pond', false, 'trout');
-      else toast(m.fish ? m.name + ' is off to fish' : m.name + ' is back on the farm', false, m.fish ? 'trout' : 'soil');
+      if (m.fish && !S.buildings.some(b => b.type === 'dock')) toast(m.name + ' will fish once you build a Fishing Dock by a ' + wtx('pond'), false, tw('trout'));
+      else toast(m.fish ? m.name + ' is off to fish' : m.name + ' is back on the farm', false, m.fish ? tw('trout') : 'soil');
       break;
     }
     case 'opendock': openPanel('dock', +v); return;
@@ -790,7 +790,7 @@ function onWorldTap(sx, sy) {
     if (d.max && bCount(type) >= d.max) { toast('You have the maximum number of these', true); setMode(null); return; }
     if (d.found && !(S.found[type] > 0)) { toast('None left to place', true); setMode(null); return; }
     if (d.tree && !(S.inv[TREE_OF[type].seed] > 0)) { toast('No ' + ITEM[TREE_OF[type].seed].name.toLowerCase() + 's left. Buy more at Market → Seeds', true); setMode(null); return; }
-    if (type === 'duckhouse' && dockWater({ x, y }) < 0) { toast('A Duck House has to touch a pond', true); return; }
+    if (type === 'duckhouse' && dockWater({ x, y }) < 0) { toast('A ' + BUILDINGS.duckhouse.name + ' has to touch a ' + wtx('pond'), true); return; }
     if (type === 'house' && houseWhyNot()) { toast(houseWhyNot(), true); setMode(null); return; }
     if (!canPlace(type, x, y)) { toast(BUILDINGS[type].pseudo ? pseudoWhyNot(type, x, y) : 'Needs clear ground — and must not block paths', true); return; }
     place(type, x, y);
@@ -932,12 +932,12 @@ function onGameEvent(e) {
       `<div class="btns"><button class="btn green" data-a="ok">Wonderful!</button></div>`, () => closeModal()));
     saveGame();
   } else if (e.t === 'fair') {
-    unlockHat('crown');
-    celebrate({ title: 'The Grand Harvest Fair!', sub: 'Your meadow is the talk of the land', icon: 'star', big: true, fair: true }, () => modal(`<div class="burst">${iconImg('star', 'xl')}</div><h2>The Grand Harvest Fair!</h2><p class="p">Folk came from every valley to taste your kimchi, jams, beers and spirits. Your little meadow is the talk of the land.<br><br>
+    unlockHat('crown'); SET.coveOpen = true; saveSettings();
+    celebrate({ title: 'The ' + wtx('fair') + '!', sub: wtx('fairSub'), icon: 'star', big: true, fair: true }, () => modal(`<div class="burst">${iconImg('star', 'xl')}</div><h2>The ${wtx('fair')}!</h2><p class="p">${wtx('fairBody')}<br><br>
       Played for <b>${fmtTime(S.playTime)}</b> with <b>${S.minifolks.length}</b> Minifolk and <b>${fmt(S.stats.earned)}</b> coins earned. Your Minifolk get a <b>Golden Crown</b>.</p>
-      <div class="sec">What next?</div><div style="text-align:left" class="p"><p>${iconImg('ribbon', 'sm')} <b>Keep farming</b> for endless <b>Blue Ribbon</b> goals, with prizes for every ribbon.</p>
-      <p>${iconImg('soil', 'sm')} Or <b>start a new meadow</b> with a <b>Legacy</b>: +10% crop growth and sell prices for each Fair you've won, and your hats come along. This homestead stays saved.</p></div>
-      <div class="btns"><button class="btn green" data-a="ok">Keep farming</button><button class="btn" data-a="legacy">New meadow with Legacy</button></div>`, a => { closeModal(); if (a === 'legacy') openLegacy(); }));
+      <div class="sec">What next?</div><div style="text-align:left" class="p"><p>${iconImg('ribbon', 'sm')} <b>Keep farming</b> here for endless <b>Blue Ribbon</b> goals, with prizes for every ribbon.</p>
+      <p>${iconImg(inCove() ? 'carrot' : 'papaya', 'sm')} Or <b>move on</b> and start again somewhere new: ${inCove() ? 'back to a green meadow, or to another cove' : 'sail for <b>Papaya Cove</b>, a tropical lagoon where every crop, tree and animal is new, or begin a fresh meadow'}. You take a <b>Legacy</b> (+10% crop growth and sell prices for each one you've won) and all your hats. This homestead stays saved, and you can move on later from the pause menu.</p></div>
+      <div class="btns"><button class="btn green" data-a="ok">Keep farming</button><button class="btn" data-a="move">Move on…</button></div>`, a => { closeModal(); if (a === 'move') openMove(); }));
     saveGame();
   } else if (e.t === 'season') {
     const SE = SEASONS[e.sea], cs = CROPS.filter(c => c.sea.includes(e.sea) && cropUnlocked(c.id));
@@ -948,7 +948,7 @@ function onGameEvent(e) {
     saveGame();
   } else if (e.t === 'fishlevel') {
     AUDIO.sfx('level');
-    toast(`🎣 Fishing level ${e.lv}! Rarer fish bite more often.`, false, 'trout');
+    toast(`🎣 Fishing level ${e.lv}! Rarer fish bite more often.`, false, tw('trout'));
   } else if (e.t === 'rain') {
     toast('🌧 Rain is watering the fields', false);
   } else if (onExtraEvent(e)) {
@@ -971,20 +971,20 @@ window.onBackPressed = handleBack;
 function slotInfo(s) {
   const d = readSlot(s);
   if (!d) return null;
-  const lv = LEVELS[Math.min(d.level, LEVELS.length - 1)];
-  return { d, crop: lv.crop || 'pumpkin', text: `Level ${d.level + 1} · ${d.minifolks.length} Minifolk · ${fmt(d.coins)} coins`, sub: `Played ${fmtTime(d.playTime)} · saved ${new Date(d.savedAt || d.created).toLocaleString()}` };
+  const L = WORLD_LEVELS[worldOf(d)], lv = L[Math.min(d.level, L.length - 1)];      // the slot may be in the other place (world12.js)
+  return { d, where: WORLDS[worldOf(d)].name, crop: lv.crop || L[24].crop, text: `Level ${d.level + 1} · ${d.minifolks.length} Minifolk · ${fmt(d.coins)} coins`, sub: `Played ${fmtTime(d.playTime)} · saved ${new Date(d.savedAt || d.created).toLocaleString()}` };
 }
 function openSlots(mode) {
   const rows = [1, 2, 3].map(s => {
     const inf = slotInfo(s);
-    return `<div class="card slot">${inf ? iconImg(inf.crop, 'xl') : iconImg('soil', 'xl')}<div class="grow"><div class="t">Homestead ${s}</div><div class="s">${inf ? inf.text + '<br>' + inf.sub : 'Empty meadow'}</div></div>
+    return `<div class="card slot">${inf ? iconImg(inf.crop, 'xl') : iconImg('soil', 'xl')}<div class="grow"><div class="t">Homestead ${s}</div><div class="s">${inf ? inf.where + ' · ' + inf.text + '<br>' + inf.sub : 'Empty'}</div></div>
       <div style="display:flex;flex-direction:column;gap:.3rem">${inf ? `<button class="btn sm green" data-a="load" data-v="${s}">Play</button>` : `<button class="btn sm green" data-a="new" data-v="${s}">New</button>`}
       ${inf ? `<button class="btn sm red" data-a="del" data-v="${s}">Delete</button>` : ''}</div></div>`;
   }).join('');
-  modal(`<h2>${mode === 'new' ? 'Choose a meadow' : 'Your homesteads'}</h2>${rows}<div class="btns"><button class="btn" data-a="back">Back</button></div>`, (a, v) => {
+  modal(`<h2>${mode === 'new' ? 'Choose a slot' : 'Your homesteads'}</h2>${rows}<div class="btns"><button class="btn" data-a="back">Back</button></div>`, (a, v) => {
     if (a === 'back') closeModal();
     else if (a === 'load') { closeModal(); startGame(+v, false); }
-    else if (a === 'new') { closeModal(); startGame(+v, true); }
+    else if (a === 'new') { if (coveOpen()) pickPlace(w => { closeModal(); startGame(+v, true, { world: w }); }, () => openSlots(mode)); else { closeModal(); startGame(+v, true); } }
     else if (a === 'del') {
       modal(`<h2>Delete Homestead ${v}?</h2><p class="p">This can't be undone.</p><div class="btns"><button class="btn" data-a="no">Cancel</button><button class="btn red" data-a="yes">Delete</button></div>`,
         b => { if (b === 'yes') { deleteSlot(+v); if (SET.lastSlot == v) { SET.lastSlot = null; saveSettings(); } } openSlots(mode); buildTitleMenu(); });
@@ -1029,11 +1029,13 @@ function openPause() {
     <button class="btn" data-a="settings">${iconImg('gear', 'sm')} Settings</button>
     <button class="btn" data-a="photo">📷 Take a Postcard</button>
     <button class="btn" data-a="help">How to Play</button>
+    ${S.won ? `<button class="btn" data-a="move">🧳 Move on…</button>` : ''}
     <button class="btn" data-a="title">Save & Return to Title</button></div>`, a => {
     if (a === 'resume') { closeModal(); UI.paused = false; }
     else if (a === 'save') { const ok = saveGame(); toast(ok ? 'Game saved' : 'Save failed!', !ok, 'scroll'); }
     else if (a === 'settings') openSettings(true);
     else if (a === 'help') openHelp(true);
+    else if (a === 'move') openMove();
     else if (a === 'photo') { closeModal(); UI.paused = false; startPhoto(); }
     else if (a === 'title') { saveGame(); closeModal(); UI.paused = false; toTitle(); }
   }, () => { closeModal(); UI.paused = false; });
@@ -1100,10 +1102,10 @@ function openHelp(fromPause) {
     <p>${iconImg('soil', 'sm')} Tap <b>Crops</b>, pick a crop, then tap or drag across plots to plant it. Build more plots from <b>Build</b>; touching plots join into one bed.</p>
     <p>${iconImg('orders', 'sm')} An <b>Orders Board</b> brings requests from the neighbours. Fill them from storage before they expire for extra coins and prizes.</p>
     <p>${iconImg('fertilizer', 'sm')} A <b>Compost Bin</b> turns spent plants (and produce you toss in) into <b>fertilizer</b>. Fertilized soil can give a double harvest.</p>
-    <p>${iconImg('eggs', 'sm')} <b>Animals</b>: coops and barns turn grain into eggs and milk; beehives make honey and speed up nearby crops. Tap a coop, barn or duck house to buy more animals and to improve it.</p>
-    <p>${iconImg('ui_relic_horseshoe', 'sm')} Clearing the woods sometimes turns up coins, wild produce, relics and decorations. Check the <b>Journal</b> for your collection, records and farm stats.</p>
+    <p>${iconImg(tw('eggs'), 'sm')} <b>Animals</b>: ${inCove() ? 'the guinea fowl run and buffalo barn turn grain into eggs and milk; jewel bee logs make wild honey and speed up nearby crops. Tap a run, barn or goose hut' : 'coops and barns turn grain into eggs and milk; beehives make honey and speed up nearby crops. Tap a coop, barn or duck house'} to buy more animals and to improve it.</p>
+    <p>${iconImg('ui_relic_horseshoe', 'sm')} Clearing the ${wtx('woods')} sometimes turns up coins, wild produce, relics and decorations. Check the <b>Journal</b> for your collection, records and farm stats.</p>
     <p>🔁 Some crops are harvested once and replanted; vines and leafy greens give several harvests; trees and bushes (∞) keep producing.</p>
-    <p>🎣 <b>Fishing</b> is optional: build a <b>Fishing Dock</b> beside a pond and give a Minifolk the <b>Fish</b> job. Fishing XP brings rarer fish. Tap the dock to reel one in yourself.</p>
+    <p>🎣 <b>Fishing</b> is optional: build a <b>Fishing Dock</b> beside a ${wtx('pond')} and give a Minifolk the <b>Fish</b> job. Fishing XP brings rarer fish. Tap the dock to reel one in yourself.</p>
     <p>🏡 The <b>Greenhouse</b> (late game) grows crops 50% faster and never needs watering.</p>
     <p>${iconImg('can', 'sm')} Build a <b>Stone Well</b> and Minifolk will fill watering cans there. Watered crops grow 60% faster; rain waters them for free.</p>
     <p>${iconImg('axe', 'sm')} The meadow is overgrown. Use <b>Clear</b> (or tap a tree) to pay for clearing land next to open ground. Further out costs more.</p>

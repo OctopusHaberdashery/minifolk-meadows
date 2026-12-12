@@ -18,7 +18,8 @@ Grand Harvest Fair.
   bonuses and decorations. The Stats page charts coins per hour and lists your best sellers.
 - Faceless Minifolk with little running legs, unlockable hats, editable names and speech-bubble emotes.
 - Buildings that are stuck waiting on an ingredient show what's missing, and the HUD can jump you to each one.
-- After the Grand Harvest Fair: endless Blue Ribbon goals, or start a new meadow with a Legacy bonus.
+- After the Grand Harvest Fair: keep farming for endless Blue Ribbon goals, or move on with a Legacy bonus, to a fresh
+  meadow or to **Papaya Cove** (see below).
 - Pests: field mice nibble growing crops (the plant stops growing until a Minifolk tends it) and squirrels steal
   ripe ones. A Barn Owl Box catches mice, a Dog House chases squirrels off, and a Cat Tree does a little of both.
 - Ducks (Duck House by a pond) lay duck eggs and drop feathers. Bees fly out to nearby plants; plant clover,
@@ -192,6 +193,10 @@ plus on pause and level-up).
   - `js/world10.js`: the village (houses, families, market day and the stall) and the donkey carts
   - `js/world11.js`: the river, the far meadow and its crops, footbridges, digging and filling ponds
   - `js/art9.js`: art for the v3.0 buildings, paths, crops and goods
+  - `js/cove.js`: Papaya Cove's crops, flowers, goods, fish, animal goods and trees, each paired with the meadow thing it stands in for
+  - `js/world12.js`: the two places, switching the game's lists between them, and each place's own words
+  - `js/art10.js`, `js/art11.js`: the cove's crops as they grow, its icons, flowers, seedlings, trees and jungle
+  - `js/fx8.js`: the cove's ground and water colours, its animals, guard and hive houses, and the tortoise cart
   - `js/fx7.js`: carts and villagers, upgrade plaques, bunting, kites and lanterns, fences and hedges running north–south
   - `js/ui10.js`: the Village and Overview panels, the Families tab, house and stable panels
   - `js/gl.js`: the trial WebGL drawing engine: a stand-in for the canvas's 2D context that batches sprites
@@ -216,6 +221,21 @@ writes `itch/release/minifolk-meadows-<version>-itch.zip`: the same single page 
 with itch.io's own restrictions, from a different site than the page around it, to check saving, scrolling and
 copying before an upload. `itch/store-page.md` is the sheet for the upload form.
 
+## Papaya Cove (v3.4)
+
+Once a homestead has won the Grand Harvest Fair, the player can keep farming there or **move on**: from the Fair's
+pop-up, or later from the pause menu. Moving on starts a new homestead in another save slot, with a Legacy (+10% crop
+growth and sell prices for each one won) and every hat; the old homestead stays saved. New Homestead also asks where
+to start once any Fair has been won.
+
+The new place is **Papaya Cove**, a tropical lagoon ringed by jungle. It has the same number of everything as the
+meadow, but all of it is new: 35 crops (turmeric and millet up to lychee and coffee, with water spinach, pandan and sea
+grape across the river), 4 flowers, 11 fish, 108 goods with 120 recipes of their own, and five trees (coconut palm,
+kola, candlenut, bamboo, sugar palm). Guinea fowl, water buffalo and geese replace hens, cows and ducks; a heron, a
+peacock and a mongoose stand guard against land crabs and monkeys; jewel bees live in a hollow log; parrots fly
+overhead and a giant tortoise pulls the cart. Its Minifolk have their own speed, carry and hands, and its finale is the
+Grand Lagoon Feast. The cove's levels go at the same pace as the meadow's.
+
 ## Renamed in v3.1
 
 The game had a different name before v3.1. From v3.1 on, the game, its little folk, the Android app and the download
@@ -236,9 +256,10 @@ are all called Minifolk Meadows. What that means for a homestead you already hav
 ## Rolling back
 
 Every release is kept: the source at its git tag (`v2.0`, `v2.1`, ...) and its APK on the Releases page. The web app
-as it stood at v2.0 is kept on the `web-v2.0` branch, and each later build the same way (`web-v2.1` … `web-v3.2`).
+as it stood at v2.0 is kept on the `web-v2.0` branch, and each later build the same way (`web-v2.1` … `web-v3.3`).
 Saves are the same format in both directions up to v2.8. v3.0 made the map bigger, so a save written by v3.0 will not open in an older
 version; v3.0 opens every older save. v3.1 renamed the game (see above), and a save written by v3.1 will not open in v3.0.1 or earlier.
+A Papaya Cove homestead (v3.4) will not open in v3.3 or earlier; meadow homesteads open in both.
 
 - In the game: Settings → Look → Paper cut-outs puts the scenery back to how it looked before v2.1.
 - Web app: `git push -f origin origin/web-v2.0:gh-pages` serves the v2.0 build again.

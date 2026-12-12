@@ -183,7 +183,7 @@ function hiveFlowers(b) {
 const workMult = b => b.type === 'hive' ? 1 + hiveFlowers(b).speed : (SHOP_UP[b.type] ? shopMult(b) : 1) * (HERD[b.type] ? herdMult(b) : 1) * (1 + houseHelp(b).speed);
 // extra output and by-products when a batch finishes; returns extra units of the main output
 function batchDone(b) {
-  if (b.type === 'hive') { if (Math.random() < 0.5) invAdd('beeswax', 1); return hiveFlowers(b).extra; }
+  if (b.type === 'hive') { if (Math.random() < 0.5) invAdd(tw('beeswax'), 1); return hiveFlowers(b).extra; }
   if (HERD[b.type]) animalBatch(b);
   return SHOP_UP[b.type] ? shopExtra(b) : 0;
 }
@@ -199,11 +199,11 @@ function tickTrees(dt) {
 }
 // clearing a woodland tree sometimes leaves a seedling you can replant
 function treeSeedDrop(i, kind) {
-  if (S.level < BUILDINGS.oaktree.lvl || (kind !== COVER.TREE && kind !== COVER.BIG) || Math.random() > 0.2) return;
+  if (S.level < BUILDINGS[tw('oaktree')].lvl || (kind !== COVER.TREE && kind !== COVER.BIG) || Math.random() > 0.2) return;
   const x = i % MW, y = (i / MW) | 0;
   const wet = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => inMap(x + dx, y + dy) && S.cover[idx(x + dx, y + dy)] === COVER.WATER);
   const tk = window.treeKind ? treeKind(i)[0] : 'oak';
-  const seed = wet ? 'seed_willow' : tk === 'bigoak' ? 'seed_maple' : tk === 'birch' ? 'seed_birch' : tk === 'pine' ? 'seed_pine' : 'seed_oak';
+  const seed = tw(wet ? 'seed_willow' : tk === 'bigoak' ? 'seed_maple' : tk === 'birch' ? 'seed_birch' : tk === 'pine' ? 'seed_pine' : 'seed_oak');
   invAdd(seed, 1, false);
   emit({ t: 'find', i, what: 'seed', id: seed, n: 1 });
 }
@@ -212,9 +212,9 @@ function treeSeedDrop(i, kind) {
 Object.assign(HAT_RULES, {
   beret: () => S.level >= 10, halo: () => S.level >= 20, cowboy: () => S.minifolks.length >= 10, party: () => S.stats.orders >= 10,
   propeller: () => S.stats.cleared >= 400, pirate: () => FISH.reduce((a, f) => a + (S.lifetime[f.id] || 0), 0) >= 50,
-  frog: () => (S.lifetime.koi || 0) > 0, viking: () => (S.lifetime.beer || 0) >= 50, wizard: () => Object.keys(S.relics).length >= 5,
+  frog: () => (S.lifetime[tw('koi')] || 0) > 0, viking: () => (S.lifetime[tw('beer')] || 0) >= 50, wizard: () => Object.keys(S.relics).length >= 5,
   bow: () => S.stats.finds >= 25, bunny: () => S.stats.earned >= 1e5, fez: () => S.stats.earned >= 1e6, hardhat: () => S.buildings.length >= 30,
-  grad: () => S.journal.length >= 6, bonnet: () => (S.lifetime.eggs || 0) >= 100, antenna: () => (S.lifetime.honey || 0) >= 50,
+  grad: () => S.journal.length >= 6, bonnet: () => (S.lifetime[tw('eggs')] || 0) >= 100, antenna: () => (S.lifetime[tw('honey')] || 0) >= 50,
   duckling: () => S.buildings.some(b => b.type === 'duckhouse'), visor: () => CROPS.reduce((a, c) => a + (S.lifetime[c.id] || 0), 0) >= 5000,
   wreath: () => S.ribbons >= 1, nightcap: () => S.playTime >= 86400,
 });
