@@ -256,7 +256,7 @@ are all called Minifolk Meadows. What that means for a homestead you already hav
 ## Rolling back
 
 Every release is kept: the source at its git tag (`v2.0`, `v2.1`, ...) and its APK on the Releases page. The web app
-as it stood at v2.0 is kept on the `web-v2.0` branch, and each later build the same way (`web-v2.1` … `web-v3.3`).
+as it stood at v2.0 is kept on the `web-v2.0` branch, and each later build the same way (`web-v2.1` … `web-v3.4`).
 Saves are the same format in both directions up to v2.8. v3.0 made the map bigger, so a save written by v3.0 will not open in an older
 version; v3.0 opens every older save. v3.1 renamed the game (see above), and a save written by v3.1 will not open in v3.0.1 or earlier.
 A Papaya Cove homestead (v3.4) will not open in v3.3 or earlier; meadow homesteads open in both.

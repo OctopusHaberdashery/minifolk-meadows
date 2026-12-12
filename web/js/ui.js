@@ -477,7 +477,7 @@ PANELS.greenhouse = {
   body: p => {
     let h = `<p class="p">The roof is lifted — tap any plot inside to choose its crop, or plant one crop everywhere:</p><div class="grid">`;
     for (let L = 0; L <= S.level && L < LEVELS.length; L++) { const c = LEVELS[L].crop; if (c) h += `<div class="cell" data-a="ghcrop" data-v="${c}">${iconImg(c)}${CROP[c].name}<div class="s">${fmtTime(CROP[c].grow)}</div></div>`; }
-    h += `</div><div class="sec">Building</div><button class="btn sm red" data-a="demolish">${iconImg('trash', 'sm')} Demolish</button><p class="s">Greenhouse plots grow 50% faster and never need watering.</p>`;
+    h += `</div><div class="sec">Building</div><div class="row"><button class="btn sm" data-a="move">${iconImg('move', 'sm')} Move</button><button class="btn sm red" data-a="demolish">${iconImg('trash', 'sm')} Demolish</button></div><p class="s">Moving it takes the crops along. Greenhouse plots grow 50% faster and never need watering.</p>`;
     return h;
   },
 };

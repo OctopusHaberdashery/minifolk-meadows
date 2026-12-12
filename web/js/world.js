@@ -240,14 +240,14 @@ function canPlace(type, x, y, moving) {
     const tx = x + xx, ty = y + yy;
     if (!inMap(tx, ty)) return false;
     const i = idx(tx, ty);
-    if (moving && OCC[i] === moving.id) { if (S.cover[i] === COVER.NONE) continue; }
+    if (moving && (OCC[i] === moving.id || (GHMAP && GHMAP[i] === moving.id))) { if (S.cover[i] === COVER.NONE) continue; }
     if (d.pseudo) { if (!pseudoFree(type, i)) return false; }
     else if (!tileFree(i, true)) return false;
   }
   if (d.pseudo) return true;
   if ((type === 'dock' || type === 'duckhouse') && dockWater({ x, y }) < 0) return false;
   if (BUILDINGS[type].walk) {
-    for (let yy = 0; yy < d.h; yy++) for (let xx = 0; xx < d.w; xx++) if (GHMAP[idx(x + xx, y + yy)] || S.floor[idx(x + xx, y + yy)] === FLOOR.PLOT) return false;
+    for (let yy = 0; yy < d.h; yy++) for (let xx = 0; xx < d.w; xx++) { const j = idx(x + xx, y + yy); if (moving && GHMAP[j] === moving.id) continue; if (GHMAP[j] || S.floor[j] === FLOOR.PLOT) return false; }
     return true;
   }
   // must not cut off any building from the storehouse network
@@ -320,12 +320,36 @@ let _lastCrop = 'carrot';
 function lastPlotCrop() { return cropUnlocked(_lastCrop) ? _lastCrop : LEVELS[0].crop; }
 function ghOf(i) { return GHMAP && GHMAP[i] ? BMAP[GHMAP[i]] : null; }
 function moveBuilding(b, x, y) {
-  if (BUILDINGS[b.type].walk || !canPlace(b.type, x, y, b)) return false;
+  if (!canPlace(b.type, x, y, b)) return false;
+  if (b.type === 'greenhouse') return moveGreenhouse(b, x, y);
+  if (BUILDINGS[b.type].walk) return false;
   const d = BUILDINGS[b.type];
   b.x = x; b.y = y;
   for (let yy = 0; yy < d.h; yy++) for (let xx = 0; xx < d.w; xx++) S.floor[idx(x + xx, y + yy)] = FLOOR.GRASS;
   rebuildOcc();
   for (const m of S.minifolks) { m.path = []; }
+  emit({ t: 'build', x: x + d.w / 2, y: y + d.h / 2, type: b.type });
+  return true;
+}
+// A greenhouse takes its plots with it, crops and all: the top three rows are plots, the bottom row its path.
+function moveGreenhouse(b, x, y) {
+  const d = BUILDINGS[b.type], keep = [];
+  for (let yy = 0; yy < d.h; yy++) for (let xx = 0; xx < d.w; xx++) {
+    const t = idx(b.x + xx, b.y + yy), p = S.plots[t];
+    if (p) { for (const m of S.minifolks) if (m.task && m.task.plot === t) dropTask(m); p.claim = 0; p.wclaim = 0; delete S.plots[t]; }
+    keep.push(p || null);
+    S.floor[t] = FLOOR.GRASS;
+  }
+  b.x = x; b.y = y;
+  let k = 0;
+  for (let yy = 0; yy < d.h; yy++) for (let xx = 0; xx < d.w; xx++) {
+    const t = idx(x + xx, y + yy), p = keep[k++];
+    if (yy === d.h - 1) S.floor[t] = FLOOR.PATH;
+    else if (p) { S.floor[t] = FLOOR.PLOT; p.gh = b.id; S.plots[t] = p; }
+    else makePlot(t, lastPlotCrop(), false, b.id);
+  }
+  rebuildOcc();
+  for (const m of S.minifolks) m.path = [];
   emit({ t: 'build', x: x + d.w / 2, y: y + d.h / 2, type: b.type });
   return true;
 }
