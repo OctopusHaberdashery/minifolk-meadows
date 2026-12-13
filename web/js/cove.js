@@ -3,10 +3,11 @@
 // meadow and pond, palms instead of oaks, and not one plant or animal the same. There is one cove crop for every
 // meadow crop, one cove dish for every meadow dish, and so on down the list, so the long climb through the levels
 // is as long as it was, but everything met on the way is new. "tw" names the meadow thing each one stands in for.
-// This file is read before data.js, which folds these lists into its own.
+// places.js ties these lists to the meadow's; data.js folds them into its own.
 'use strict';
 
 const COVE = {
+  rid: 'k',       // its recipes are the meadow's with this letter in front: k_flour, k_stew …
   // grow: seconds to ripen. minifolk: what a Minifolk made of it is like. Each one's speed, carry and hands are its own
   // (heavy roots and fruit carry, light grasses and spices run, fussy crops make deft hands), but add up to about the
   // same as the meadow crop at the same level, so both places play at the same pace.
@@ -255,22 +256,25 @@ const COVE = {
     gnome:     { desc: 'Dug up while clearing the jungle. Faceless and proud of it.' },
     stump:     { name: 'Orchid Stump',    desc: 'An old stump with wild orchids growing out of it.' },
     statue:    { name: 'Coral Statue',    desc: 'A Minifolk carved from old coral, worn smooth by the tide.' },
+    // the three Wonders are the cove's own
+    w_clock:   { name: 'Lighthouse',      desc: 'A striped lighthouse on the rocks, its lamp sweeping the lagoon. Built in four stages; once finished, nobody ever loses their way.' },
+    w_hall:    { name: 'Canoe House',     desc: 'A great thatched boathouse with a painted outrigger drawn up in front. Built in four stages; once finished, traders sail in from every island.' },
+    w_dome:    { name: 'Sun Temple',      desc: 'A stepped temple of old stone with a golden sun on top. Built in four stages; once finished, sun and rain come just when they are wanted.' },
+    // the five landmarks hidden in the jungle (same finds and the same rewards as the meadow's, but the cove's own)
+    lm_cottage: { name: 'Overgrown Stilt Hut', desc: 'A landmark you uncovered in the jungle. +8% crafting speed.',
+      story: 'Vines have pulled half the roof down, but the stilts still stand. Scratched into a bamboo post, in a careful hand, are a hundred recipes: whoever lived here knew a thing or two about a cookfire.' },
+    lm_stones:  { name: 'Stone Turtle', desc: 'A landmark you uncovered in the jungle. +6% crop growth.',
+      story: 'A great turtle carved from a single grey boulder, older than the cove itself. The ferns grow thicker around it than anywhere else, and on a still night the spiral on its shell seems to hum.' },
+    lm_boat:    { name: 'Washed-up Raft', desc: 'A landmark you uncovered in the jungle. +15% faster bites.',
+      story: 'A bamboo raft, thrown up by some storm long ago and forgotten. Lashed under the deck is a tin of hand-tied lures and a note: "They bite best on the turning tide."' },
+    lm_tree:    { name: 'Great Banyan', desc: 'A landmark you uncovered in the jungle. +6% Minifolk speed.',
+      story: 'A banyan so wide that its roots have become a wood of their own. Someone once cut an archway clean through the middle. Tucked in a hollow above it: a map of every shortcut through this jungle.' },
+    lm_shrine:  { name: 'Giant Clam', desc: 'A landmark you uncovered in the jungle. +6% sell prices.',
+      story: 'A clam shell as big as a cart, where pearl divers once left a pearl for luck on the way to market. The shell is empty now, but the luck, it turns out, is still here.' },
   },
+  // the Recipe Book's chains, named for what they make here (rum is the one that goes a different way)
+  chains: ['Lemongrass Flatbread', 'Jams & Jellies', 'Fiery Achar', 'Ginger Beer', 'Golden Agave', 'White & Spiced Rum', 'Passion Fruit Liqueur', 'Mango Brandy',
+    'Chutney Flatbread', 'Woven Hammock', 'Vanilla Oil', 'Taro Shochu', 'Lychee Liqueur', 'Lagoon Platter', 'Fish & Cassava Chips', 'Coffee Cake'],
+  chainFix: { 'Vodka & Gin': [['sugarcane'], ['canesugar', 'mill'], ['whiterum', 'still'], ['spicedrum', 'still', ['cinnamon']]] },
 };
-// everything here belongs to the cove, and each thing knows its meadow twin (and the other way round)
-const TWIN = {}, TWIN_BACK = {};
-for (const k of ['crops', 'flowers', 'goods', 'fish', 'farm', 'trees']) for (const e of COVE[k]) { e.w = 'cove'; TWIN[e.tw] = e.id; TWIN_BACK[e.id] = e.tw; }
-for (const t of COVE.trees) { const s = 'seed_' + t.tw.replace('tree', ''); TWIN[s] = t.seed; TWIN_BACK[t.seed] = s; }
-COVE.crops.forEach(c => { c.sea = [0, 1, 2, 3]; });
-// a meadow recipe or level goal, with every name in it swapped for its cove twin
-const coveKeys = o => { const r = {}; for (const k in o) r[TWIN[k] || k] = o[k]; return r; };
-function coveRecipes(list) {
-  return list.map(r => Object.assign({ id: 'k' + r.id.slice(1), at: TWIN[r.at] || r.at, in: coveKeys(r.in), out: [TWIN[r.out[0]] || r.out[0], r.out[1]], t: r.t, lvl: r.lvl, w: 'cove' }, COVE.recipeFix[r.id] || {}));
-}
-// which place the open homestead is in ('meadow' or 'cove'; see setWorld in world12.js), and a way to name a thing by
-// its meadow name wherever the game's rules single one out: tw('acorns') is 'coconuts' in the cove
-let WORLD = 'meadow';
-const inCove = () => WORLD === 'cove';
-const tw = id => (WORLD === 'cove' && TWIN[id]) || id;
-const coveLevels = list => list.map(l => ({ crop: l.crop ? TWIN[l.crop] : null, fair: l.fair, req: l.req ? coveKeys(l.req) : null }));
 ;(window.__stage = window.__stage || []).push('cove.js loaded');

@@ -296,16 +296,15 @@ function onExtraEvent(e) {
 }
 
 // ---------------------------------------------------------------- legacy: moving on after the Fair
-// Once the Fair (or the cove's Feast) is won, a homestead can stay and farm for ribbons, or move on: to Papaya Cove,
-// where every crop, tree and animal is new, or to a fresh meadow. The new place starts from nothing but a Legacy
-// (+10% growth and prices for each one won) and the hats; the old homestead stays saved in its slot.
-const coveOpen = () => !!SET.coveOpen || [1, 2, 3].some(s => { const d = readSlot(s); return d && (d.won || d.world === 'cove'); });
-const PLACES = {
-  cove: { icon: 'papaya', name: 'Papaya Cove', s: 'A tropical lagoon ringed by jungle. Turmeric to coffee, guinea fowl and water buffalo, geese, jewel bees, coconut palms: all new.' },
-  meadow: { icon: 'carrot', name: 'Minifolk Meadows', s: 'Green fields, woods and a pond. Carrots to cocoa, hens and cows, ducks, bees and oaks.' },
-};
+// Once the Fair (or the cove's Feast, or the ridge's Frost Fair) is won, a homestead can stay and farm for ribbons, or
+// move on: to Papaya Cove or Rhubarb Ridge, where every crop, tree and animal is new, or to a fresh meadow. The new
+// place starts from nothing but a Legacy (+10% growth and prices for each one won) and the hats; the old homestead
+// stays saved in its slot.
+const placesOpen = () => !!SET.coveOpen || [1, 2, 3].some(s => { const d = readSlot(s); return d && (d.won || worldOf(d) !== 'meadow'); });
+const PLACES = {};
+for (const w of WORLD_ORDER) PLACES[w] = { icon: WORLDS[w].icon, name: WORLDS[w].name, s: WORLDS[w].blurb };
 function pickPlace(go, back, title) {
-  modal(`<h2>${title || 'Where to?'}</h2>${['cove', 'meadow'].map(w => `<div class="card slot">${iconImg(PLACES[w].icon, 'xl')}<div class="grow"><div class="t">${PLACES[w].name}</div><div class="s">${PLACES[w].s}</div></div>
+  modal(`<h2>${title || 'Where to?'}</h2>${WORLD_ORDER.slice().reverse().map(w => `<div class="card slot">${iconImg(PLACES[w].icon, 'xl')}<div class="grow"><div class="t">${PLACES[w].name}</div><div class="s">${PLACES[w].s}</div></div>
     <button class="btn sm green" data-a="go" data-v="${w}">Choose</button></div>`).join('')}<div class="btns"><button class="btn" data-a="back">Back</button></div>`,
     (a, v) => { if (a === 'go') go(v); else if (a === 'back') (back || closeModal)(); });
 }

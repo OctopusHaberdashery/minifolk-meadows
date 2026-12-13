@@ -18,6 +18,7 @@ drawBuilding = function (ctx, b, t, dt) {
   const keep = buildingSprite(b.type);
   ART.sprites[key] = restoredSprite(b.type);
   try { _db9(ctx, b, t, dt); } finally { ART.sprites[key] = keep; }
+  if (WORLD !== 'meadow') return;          // the cove's and the ridge's landmarks come alive in their own way (fx10.js)
   const night = sunInfo().night, pq = R.q.parts;
   switch (b.type) {
     case 'lm_cottage':

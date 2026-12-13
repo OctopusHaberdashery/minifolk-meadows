@@ -19,7 +19,7 @@ Grand Harvest Fair.
 - Faceless Minifolk with little running legs, unlockable hats, editable names and speech-bubble emotes.
 - Buildings that are stuck waiting on an ingredient show what's missing, and the HUD can jump you to each one.
 - After the Grand Harvest Fair: keep farming for endless Blue Ribbon goals, or move on with a Legacy bonus, to a fresh
-  meadow or to **Papaya Cove** (see below).
+  meadow, to **Papaya Cove** or to **Rhubarb Ridge** (see below).
 - Pests: field mice nibble growing crops (the plant stops growing until a Minifolk tends it) and squirrels steal
   ripe ones. A Barn Owl Box catches mice, a Dog House chases squirrels off, and a Cat Tree does a little of both.
 - Ducks (Duck House by a pond) lay duck eggs and drop feathers. Bees fly out to nearby plants; plant clover,
@@ -40,7 +40,7 @@ Grand Harvest Fair.
   anything you tap answers back.
 - Landmarks: five old places are hidden in the woods (a ruined cottage, standing stones, a beached rowboat, a hollow
   oak, a wayside shrine). Clear a way to one and explore it for a story, a gift and a lasting bonus.
-- Wonders: the Clock Tower, Harvest Hall and Observatory are great works built in four stages, each needing a
+- Wonders: the Clock Tower, Harvest Hall and Observatory (each place has three of its own) are great works built in four stages, each needing a
   delivery from storage before the Minifolk can carry on. Each gives the whole farm a lasting bonus.
 - Charm: decorations, landmarks and Wonders add Charm, which brings passers-by who admire the farm and spend at the stall.
 - Minifolk wishes: now and then a Minifolk wants a hat, more of a crop, or a new bench; granting it makes them faster for a while.
@@ -193,10 +193,14 @@ plus on pause and level-up).
   - `js/world10.js`: the village (houses, families, market day and the stall) and the donkey carts
   - `js/world11.js`: the river, the far meadow and its crops, footbridges, digging and filling ponds
   - `js/art9.js`: art for the v3.0 buildings, paths, crops and goods
-  - `js/cove.js`: Papaya Cove's crops, flowers, goods, fish, animal goods and trees, each paired with the meadow thing it stands in for
-  - `js/world12.js`: the two places, switching the game's lists between them, and each place's own words
+  - `js/cove.js`, `js/ridge.js`: Papaya Cove's and Rhubarb Ridge's crops, flowers, goods, fish, animal goods and trees, each paired with the meadow thing it stands in for, and their names for buildings, Wonders and landmarks
+  - `js/places.js`: turns each place's lists into recipes, levels and chains of its own
+  - `js/world12.js`: the three places, switching the game's lists between them, and each place's own words
   - `js/art10.js`, `js/art11.js`: the cove's crops as they grow, its icons, flowers, seedlings, trees and jungle
-  - `js/fx8.js`: the cove's ground and water colours, its animals, guard and hive houses, and the tortoise cart
+  - `js/fx8.js`: the cove's ground and water colours, its animals, guard and hive houses, Wonders and the tortoise cart
+  - `js/art12.js`, `js/art13.js`: the ridge's crops as they grow, its icons, flowers, trees and spruce woods
+  - `js/fx9.js`: the ridge's ground and water colours, its animals, guard and hive houses, Wonders and the reindeer sledge
+  - `js/fx10.js`: the cove's and the ridge's landmarks, as found and as rebuilt
   - `js/fx7.js`: carts and villagers, upgrade plaques, bunting, kites and lanterns, fences and hedges running north–south
   - `js/ui10.js`: the Village and Overview panels, the Families tab, house and stable panels
   - `js/gl.js`: the trial WebGL drawing engine: a stand-in for the canvas's 2D context that batches sprites
@@ -236,6 +240,23 @@ peacock and a mongoose stand guard against land crabs and monkeys; jewel bees li
 overhead and a giant tortoise pulls the cart. Its Minifolk have their own speed, carry and hands, and its finale is the
 Grand Lagoon Feast. The cove's levels go at the same pace as the meadow's.
 
+## Rhubarb Ridge, and Wonders and landmarks for each place (v3.5)
+
+A third place opens the same way as the cove: **Rhubarb Ridge**, a frosty high valley of snowy spruce woods, heather
+and glacial tarns. Again the same number of everything, all new: 35 crops (radish and rye up to chestnut and sea
+buckthorn), 4 flowers, 11 fish, 108 goods with 120 recipes, and five trees (beech, rowan, spruce, aspen, elder).
+Ptarmigan, yaks and whooper swans replace hens, cows and ducks; a golden eagle, an arctic fox and a stoat stand guard
+against lemmings and snow hares; bumblebees live in a straw skep; finches fly overhead and a reindeer pulls a sledge.
+Its finale is the Grand Frost Fair.
+
+Each place now builds its own three Wonders and hides its own five landmarks. They cost, need and give exactly what
+the meadow's do, so a homestead already under way keeps what it has built and simply shows the new buildings.
+
+| | Minifolk Meadows | Papaya Cove | Rhubarb Ridge |
+|---|---|---|---|
+| Wonders | Clock Tower, Harvest Hall, Observatory | Lighthouse, Canoe House, Sun Temple | Hot Spring Bathhouse, Mountain Ropeway, Aurora Spire |
+| Landmarks | Ruined Cottage, Standing Stones, Beached Rowboat, Hollow Oak, Wayside Shrine | Overgrown Stilt Hut, Stone Turtle, Washed-up Raft, Great Banyan, Giant Clam | Old Mountain Forge, Mammoth Tusks, Old Ice-Fishing Hut, Fallen Waymark, Old Pass Bell |
+
 ## Renamed in v3.1
 
 The game had a different name before v3.1. From v3.1 on, the game, its little folk, the Android app and the download
@@ -256,10 +277,10 @@ are all called Minifolk Meadows. What that means for a homestead you already hav
 ## Rolling back
 
 Every release is kept: the source at its git tag (`v2.0`, `v2.1`, ...) and its APK on the Releases page. The web app
-as it stood at v2.0 is kept on the `web-v2.0` branch, and each later build the same way (`web-v2.1` … `web-v3.4`).
+as it stood at v2.0 is kept on the `web-v2.0` branch, and each later build the same way (`web-v2.1` … `web-v3.4.1`).
 Saves are the same format in both directions up to v2.8. v3.0 made the map bigger, so a save written by v3.0 will not open in an older
 version; v3.0 opens every older save. v3.1 renamed the game (see above), and a save written by v3.1 will not open in v3.0.1 or earlier.
-A Papaya Cove homestead (v3.4) will not open in v3.3 or earlier; meadow homesteads open in both.
+A Papaya Cove homestead (v3.4) will not open in v3.3 or earlier, nor a Rhubarb Ridge one (v3.5) in v3.4.1 or earlier; meadow homesteads open in all of them.
 
 - In the game: Settings → Look → Paper cut-outs puts the scenery back to how it looked before v2.1.
 - Web app: `git push -f origin origin/web-v2.0:gh-pages` serves the v2.0 build again.

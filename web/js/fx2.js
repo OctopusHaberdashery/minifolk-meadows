@@ -187,6 +187,7 @@ drawBuilding = function (ctx, b, t, dt) {
       _wares.forEach((id, k) => drawSprite(ctx, ART.icons[id], bx - 29 + k * 21 + 1, by - 34 + Math.sin(t * 2 + k) * 0.6, 0.5));
       break;
     case 'w_clock': {
+      if (WORLD !== 'meadow') break;        // the cove and the ridge have Wonders of their own (fx8.js, fx9.js)
       const a1 = S.day * Math.PI * 4, a2 = S.day * Math.PI * 48, cy = by - 124;
       ctx.lineCap = 'round'; ctx.strokeStyle = INK;
       ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx, cy); ctx.lineTo(bx + Math.sin(a1) * 7.5, cy - Math.cos(a1) * 7.5); ctx.stroke();
@@ -195,7 +196,7 @@ drawBuilding = function (ctx, b, t, dt) {
       break;
     }
     case 'w_hall':
-      for (const sx of [-66, 66]) {
+      if (WORLD === 'meadow') for (const sx of [-66, 66]) {
         const w = windAt(bx + sx, by, t), dir = w >= 0 ? 1 : -1, len = 22 + Math.min(8, Math.abs(w) * 8);
         ctx.beginPath(); ctx.moveTo(bx + sx, by - 168);
         ctx.quadraticCurveTo(bx + sx + dir * len * 0.5, by - 172 + Math.sin(t * 6 + sx) * 3, bx + sx + dir * len, by - 163 + Math.sin(t * 6 + sx + 1) * 2.5);
@@ -204,13 +205,13 @@ drawBuilding = function (ctx, b, t, dt) {
       }
       break;
     case 'w_dome':
-      if (night > 0.3) for (let k = 0; k < 3; k++) { const ph = (t * 0.5 + k * 0.37) % 1; ctx.globalAlpha = Math.sin(ph * Math.PI) * night; drawSprite(ctx, ART.icons.ui_star, bx + 26 + k * 12 - 8, by - 190 - k * 9, 0.2 + k * 0.03); } ctx.globalAlpha = 1;
+      if (WORLD === 'meadow' && night > 0.3) for (let k = 0; k < 3; k++) { const ph = (t * 0.5 + k * 0.37) % 1; ctx.globalAlpha = Math.sin(ph * Math.PI) * night; drawSprite(ctx, ART.icons.ui_star, bx + 26 + k * 12 - 8, by - 190 - k * 9, 0.2 + k * 0.03); } ctx.globalAlpha = 1;
       break;
     case 'lm_stones':
-      if (night > 0.1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(bx, by - 30, 2, bx, by - 30, 52); g.addColorStop(0, `rgba(110,220,230,${(0.28 * night * (0.7 + 0.3 * Math.sin(t * 1.6))).toFixed(3)})`); g.addColorStop(1, 'rgba(110,220,230,0)'); ctx.fillStyle = g; ctx.fillRect(bx - 56, by - 84, 112, 100); ctx.restore(); }
+      if (WORLD === 'meadow' && night > 0.1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(bx, by - 30, 2, bx, by - 30, 52); g.addColorStop(0, `rgba(110,220,230,${(0.28 * night * (0.7 + 0.3 * Math.sin(t * 1.6))).toFixed(3)})`); g.addColorStop(1, 'rgba(110,220,230,0)'); ctx.fillStyle = g; ctx.fillRect(bx - 56, by - 84, 112, 100); ctx.restore(); }
       break;
-    case 'lm_shrine': flame(ctx, bx, by - 24, t, 0.34); break;
-    case 'lm_cottage': if (Math.random() < 0.012 * R.q.parts) addPart({ type: 'leaf', x: bx - 30 + Math.random() * 60, y: by - 60, vy: 12, max: 3, col: '#6ab04a', size: Math.random() * 6 }); break;
+    case 'lm_shrine': if (WORLD === 'meadow') flame(ctx, bx, by - 24, t, 0.34); break;
+    case 'lm_cottage': if (WORLD === 'meadow' && Math.random() < 0.012 * R.q.parts) addPart({ type: 'leaf', x: bx - 30 + Math.random() * 60, y: by - 60, vy: 12, max: 3, col: '#6ab04a', size: Math.random() * 6 }); break;
   }
 };
 
@@ -527,7 +528,7 @@ R.onEvent = function (e) {
     case 'dawn': {
       AUDIO.sfx('rooster');
       for (const m of S.minifolks) { FX.stretch[m.id] = R.time + Math.random() * 0.8; if (Math.random() < 0.3) m.emo = { k: 'sun', t: 2 }; }
-      const ck = S.buildings.find(b => b.type === 'w_clock');
+      const ck = WORLD === 'meadow' && S.buildings.find(b => b.type === 'w_clock');      // only the meadow's Wonder has a bell
       if (ck) setTimeout(() => { AUDIO.sfx('chime'); for (let k = 0; k < 8; k++) addPart({ type: 'spark', x: (ck.x + 1.5) * T + (Math.random() - 0.5) * 40, y: (ck.y + 3) * T - 110 - Math.random() * 40, max: 1.2, size: 5 }); }, 1500);
       break;
     }

@@ -233,9 +233,86 @@ drawCart = function (ctx, c, t) {
   ctx.restore();
 };
 
-// ---------------------------------------------------------------- the houses of the cove's guards and bees
+// ---------------------------------------------------------------- the houses of the cove's guards and bees, and its Wonders
 // Same size and same perch as the meadow's, so the heron, peacock and mongoose come and go from the same spots.
 const COVE_DRAW = {
+  // ---- the cove's three Wonders (the same work and the same reward as the meadow's, but its own buildings)
+  w_clock(g) {                                    // a striped lighthouse on a heap of sea rocks
+    for (const [x, y, rx, ry, c] of [[-40, -6, 22, 10, '#6a6a72'], [38, -5, 24, 9, '#5e5e68'], [0, -8, 34, 13, '#7a7a82'], [-58, -2, 12, 6, '#55555e'], [58, -2, 11, 5, '#6a6a72']]) { ell(g, x, y, rx, ry, c, INK, 0.9); ell(g, x - rx * 0.3, y - ry * 0.45, rx * 0.4, ry * 0.25, rgba('#ffffff', 0.18)); }
+    for (const [x, w] of [[-66, 12], [-22, 10], [30, 12], [66, 9]]) { g.beginPath(); g.ellipse(x, 1, w, 2.2, 0, 0, Math.PI * 2); g.fillStyle = rgba('#f4fffc', 0.85); g.fill(); }
+    const tower = () => { g.beginPath(); g.moveTo(-27, -12); g.lineTo(-15, -148); g.lineTo(15, -148); g.lineTo(27, -12); g.closePath(); };
+    g.save(); tower(); g.clip();
+    for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#f6f0e4' : '#d8402e'; g.fillRect(-30, -12 - (k + 1) * 23, 60, 23); }
+    g.fillStyle = lgrad(g, -27, 0, 27, 0, [rgba('#ffffff', 0.22), rgba('#ffffff', 0), rgba('#1a0a08', 0.3)]); g.fillRect(-30, -150, 60, 140);
+    g.restore(); tower(); stroke(g, INK, 1.1);
+    rrect(g, -7, -36, 14, 24, 7); g.fillStyle = '#3a5a7a'; g.fill(); stroke(g, INK, 0.9); ell(g, 4, -23, 1.2, 1.2, '#f2c23a', INK, 0.3);
+    for (const [x, y] of [[-3, -66], [5, -94], [-2, -122]]) { rrect(g, x - 3.4, y - 6, 6.8, 11, 3.4); g.fillStyle = '#ffe9a0'; g.fill(); stroke(g, INK, 0.8); }
+    g.fillStyle = '#4a4a52'; g.fillRect(-23, -152, 46, 5); g.strokeStyle = INK; g.lineWidth = 0.9; g.strokeRect(-23, -152, 46, 5);       // the gallery
+    for (let x = -22; x <= 22; x += 5.5) { g.beginPath(); g.moveTo(x, -152); g.lineTo(x, -162); stroke(g, INK, 0.8); }
+    g.beginPath(); g.moveTo(-23, -162); g.lineTo(23, -162); stroke(g, INK, 1.1);
+    g.fillStyle = lgrad(g, -11, 0, 11, 0, ['#fff6c0', '#ffe070', '#f2c23a']); g.fillRect(-11, -176, 22, 24); g.strokeStyle = INK; g.lineWidth = 0.9; g.strokeRect(-11, -176, 22, 24);
+    for (const x of [-4, 4]) { g.beginPath(); g.moveTo(x, -176); g.lineTo(x, -152); stroke(g, rgba(INK, 0.7), 0.7); }
+    g.beginPath(); g.moveTo(-15, -176); g.quadraticCurveTo(-12, -194, 0, -197); g.quadraticCurveTo(12, -194, 15, -176); g.closePath(); g.fillStyle = lgrad(g, -14, -196, 14, -176, ['#e8503a', '#a82a20']); g.fill(); stroke(g, INK, 1);
+    g.beginPath(); g.moveTo(0, -197); g.lineTo(0, -204); stroke(g, INK, 1.3); ell(g, 0, -204, 2, 2, '#f2c23a', INK, 0.5);
+    for (let k = 0; k < 5; k++) leaf(g, 50 + k * 2, -10, -2.2 + k * 0.35, 16, 3.2, k % 2 ? '#3f8a3c' : '#5aa040', false);
+    g.save(); g.translate(-52, -12); g.rotate(-0.3); ell(g, 0, 0, 7, 5, '#e8b0a0', INK, 0.7); for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(0, 4); g.lineTo(-5 + k * 2.5, -4); stroke(g, rgba('#a85a4a', 0.7), 0.5); } g.restore();      // a big shell
+  },
+  w_hall(g) {                                     // a great thatched canoe house, an outrigger drawn up in front
+    planks(g, -68, -12, 136, 12, '#a8743e', false);
+    for (const x of [-64, -38, 38, 64]) { g.fillStyle = '#6a4426'; g.fillRect(x - 2.6, -12, 5.2, 14); g.strokeStyle = INK; g.lineWidth = 0.7; g.strokeRect(x - 2.6, -12, 5.2, 14); }
+    g.fillStyle = '#2a1c12'; g.fillRect(-58, -62, 116, 50);
+    for (const [x0, x1] of [[-58, -26], [26, 58]]) {          // woven walls either side of the open front
+      g.fillStyle = '#d8b878'; g.fillRect(x0, -62, x1 - x0, 50); g.strokeStyle = INK; g.lineWidth = 0.9; g.strokeRect(x0, -62, x1 - x0, 50);
+      g.strokeStyle = rgba('#8a6a32', 0.6); g.lineWidth = 0.6; for (let y = -58; y < -14; y += 5) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); }
+      g.fillStyle = '#c8402e'; g.fillRect(x0, -42, x1 - x0, 7); g.fillStyle = '#fbf3df'; for (let x = x0 + 2; x < x1 - 2; x += 6) { g.beginPath(); g.moveTo(x, -35.6); g.lineTo(x + 3, -41.4); g.lineTo(x + 6, -35.6); g.closePath(); g.fill(); }
+    }
+    for (const x of [-26, 26]) { g.fillStyle = '#8a5a32'; g.fillRect(x - 3, -64, 6, 52); g.strokeStyle = INK; g.lineWidth = 0.8; g.strokeRect(x - 3, -64, 6, 52); for (const y of [-54, -40, -26]) { g.fillStyle = '#c8402e'; g.fillRect(x - 3, y, 6, 3); } }
+    g.save(); g.translate(0, -30); g.beginPath(); g.moveTo(-20, 8); g.quadraticCurveTo(0, 16, 20, 8); g.lineTo(22, 0); g.quadraticCurveTo(0, 6, -22, 0); g.closePath(); g.fillStyle = '#7a4a26'; g.fill(); stroke(g, INK, 0.7); g.restore();     // a second hull on its rack inside
+    // the roof: a saddle of thatch swept up to a horn at either end
+    const roof = () => { g.beginPath(); g.moveTo(-80, -56); g.quadraticCurveTo(-74, -110, -62, -156); g.quadraticCurveTo(0, -108, 62, -156); g.quadraticCurveTo(74, -110, 80, -56); g.closePath(); };
+    roof(); g.fillStyle = lgrad(g, 0, -156, 0, -56, ['#f0d488', '#d0a850', '#a07a32']); g.fill();
+    g.save(); roof(); g.clip(); g.strokeStyle = rgba('#7a5a22', 0.5); g.lineWidth = 0.7;
+    for (let y = -66; y > -150; y -= 9) { g.beginPath(); g.moveTo(-82, y); g.quadraticCurveTo(0, y + 14, 82, y); g.stroke(); }
+    for (let x = -76; x <= 76; x += 6) { g.beginPath(); g.moveTo(x, -56); g.lineTo(x * 0.98, -62); g.stroke(); }
+    g.restore(); roof(); stroke(g, INK, 1.1);
+    g.beginPath(); g.moveTo(-62, -156); g.quadraticCurveTo(0, -108, 62, -156); stroke(g, '#6a4426', 3); g.beginPath(); g.moveTo(-62, -156); g.quadraticCurveTo(0, -108, 62, -156); stroke(g, '#c8402e', 1.4);
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 58, -150); g.lineTo(s * 70, -178); g.moveTo(s * 66, -150); g.lineTo(s * 54, -176); stroke(g, INK, 3); g.beginPath(); g.moveTo(s * 58, -150); g.lineTo(s * 70, -178); g.moveTo(s * 66, -150); g.lineTo(s * 54, -176); stroke(g, '#c8402e', 1.6); }
+    g.beginPath(); g.moveTo(-80, -56); g.lineTo(80, -56); stroke(g, '#6a4426', 3.4); g.beginPath(); g.moveTo(-80, -56); g.lineTo(80, -56); stroke(g, INK, 0.7);
+    for (const x of [-74, 74]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, -50); stroke(g, INK, 3); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, -50); stroke(g, '#8a5a32', 1.7); g.beginPath(); g.moveTo(x - 4, -50); g.lineTo(x + 4, -50); g.lineTo(x + 2.4, -44); g.lineTo(x - 2.4, -44); g.closePath(); g.fillStyle = '#4a4a52'; g.fill(); stroke(g, INK, 0.7); }   // torch posts
+    // the outrigger
+    g.beginPath(); g.moveTo(-52, -6); g.quadraticCurveTo(-58, -14, -62, -22); g.quadraticCurveTo(-50, -12, -40, -11); g.lineTo(40, -11); g.quadraticCurveTo(52, -12, 62, -22); g.quadraticCurveTo(58, -12, 50, -4); g.quadraticCurveTo(0, 2, -52, -6); g.closePath();
+    g.fillStyle = lgrad(g, 0, -14, 0, 0, ['#e85a3a', '#b03424']); g.fill(); stroke(g, INK, 1);
+    g.beginPath(); g.moveTo(-46, -8); g.quadraticCurveTo(0, -3, 46, -8); stroke(g, '#fbf3df', 1.6);
+    for (const x of [-22, 22]) { g.beginPath(); g.moveTo(x, -10); g.lineTo(x + 3, 5); stroke(g, INK, 2.6); g.beginPath(); g.moveTo(x, -10); g.lineTo(x + 3, 5); stroke(g, '#a8743e', 1.4); }
+    rrect(g, -34, 3, 74, 4.6, 2.3); g.fillStyle = '#d8b878'; g.fill(); stroke(g, INK, 0.8);
+    g.save(); g.translate(48, -12); g.rotate(0.5); g.fillStyle = '#a8743e'; g.fillRect(-0.9, -30, 1.8, 30); ell(g, 0, -33, 3.4, 7, '#c8945a', INK, 0.6); g.restore();
+  },
+  w_dome(g) {                                     // a stepped temple of old stone, a golden sun on top
+    const col = ['#b8ac90', '#c0b498', '#c8bca0', '#d0c4a8', '#d8ccb0'];
+    for (let k = 0; k < 5; k++) { const w = 72 - k * 12, y = -(k + 1) * 24; stoneWall(g, -w, y, w * 2, 24, col[k]); g.fillStyle = rgba('#3a2e1e', 0.22); g.fillRect(-w, y + 20, w * 2, 4); g.fillStyle = rgba('#ffffff', 0.2); g.fillRect(-w, y, w * 2, 2.4); g.strokeStyle = INK; g.lineWidth = 1; g.strokeRect(-w, y, w * 2, 24); }
+    g.beginPath(); g.moveTo(-15, 0); g.lineTo(-10, -120); g.lineTo(10, -120); g.lineTo(15, 0); g.closePath(); g.fillStyle = '#e4dac0'; g.fill(); stroke(g, INK, 0.9);      // the stair up the middle
+    g.strokeStyle = rgba('#6a5a3a', 0.6); g.lineWidth = 0.7; for (let y = -6; y > -120; y -= 6) { const w = 15 + y / 24; g.beginPath(); g.moveTo(-w, y); g.lineTo(w, y); g.stroke(); }
+    for (const x of [-15, 15]) { g.fillStyle = '#a89a7a'; g.fillRect(x - 2.4, -5, 4.8, 5); g.strokeStyle = INK; g.lineWidth = 0.6; g.strokeRect(x - 2.4, -5, 4.8, 5); }
+    for (const s of [-1, 1]) for (const [k, dx] of [[0, 50], [1, 40], [2, 30]]) { const x = s * dx, y = -k * 24 - 12; g.fillStyle = '#8a7a5a'; g.fillRect(x - 5, y - 6, 10, 12); g.strokeStyle = INK; g.lineWidth = 0.6; g.strokeRect(x - 5, y - 6, 10, 12); g.beginPath(); g.moveTo(x - 3, y + 3); g.lineTo(x - 3, y - 3); g.lineTo(x + 3, y - 3); g.lineTo(x + 3, y + 1); g.lineTo(x, y + 1); stroke(g, '#d8ccb0', 0.9); }   // carved panels
+    // the shrine on top
+    for (const x of [-16, 16]) { g.fillStyle = '#c0b498'; g.fillRect(x - 3.4, -146, 6.8, 26); g.strokeStyle = INK; g.lineWidth = 0.8; g.strokeRect(x - 3.4, -146, 6.8, 26); }
+    g.fillStyle = '#2a2018'; g.fillRect(-12.6, -142, 25.2, 22);
+    g.fillStyle = '#a89a7a'; g.fillRect(-22, -152, 44, 7); g.strokeStyle = INK; g.lineWidth = 0.9; g.strokeRect(-22, -152, 44, 7);
+    g.fillStyle = '#c8402e'; for (let x = -19; x < 18; x += 6) g.fillRect(x, -150.4, 3, 3.6);
+    // the sun
+    g.save(); g.translate(0, -174);
+    g.beginPath(); for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, r0 = 15, r1 = k % 2 ? 21 : 25; g.moveTo(Math.cos(a - 0.14) * r0, Math.sin(a - 0.14) * r0); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.lineTo(Math.cos(a + 0.14) * r0, Math.sin(a + 0.14) * r0); }
+    g.fillStyle = '#f2c23a'; g.fill(); stroke(g, INK, 0.8);
+    ell(g, 0, 0, 16, 16, '#f6cc40', INK, 1.1); g.beginPath(); g.arc(0, 0, 16, 0, Math.PI * 2); g.fillStyle = rgrad(g, 0, 0, 16, ['#fff4b0', '#f6cc40', '#c8902a'], -5, -6); g.fill(); stroke(g, INK, 1.1);
+    g.beginPath(); g.arc(0, 0, 10.5, 0, Math.PI * 2); stroke(g, rgba('#8a5a14', 0.7), 0.9);
+    g.beginPath(); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; g.moveTo(Math.cos(a) * 4, Math.sin(a) * 4); g.quadraticCurveTo(Math.cos(a + 0.4) * 7, Math.sin(a + 0.4) * 7, Math.cos(a + 0.3) * 10, Math.sin(a + 0.3) * 10); } stroke(g, rgba('#8a5a14', 0.7), 0.8);
+    ell(g, 0, 0, 3.4, 3.4, '#fff4b0', rgba('#8a5a14', 0.8), 0.7);
+    g.restore();
+    for (const x of [-58, 58]) { g.beginPath(); g.moveTo(x - 7, -36); g.quadraticCurveTo(x, -26, x + 7, -36); g.closePath(); g.fillStyle = '#5a5a62'; g.fill(); stroke(g, INK, 0.8); g.fillStyle = '#4a4a52'; g.fillRect(x - 1.4, -29, 2.8, 5); }      // braziers on the first step
+    for (const [x, y, a] of [[-70, -4, -2.3], [-64, -2, -1.9], [68, -3, -0.9], [62, -2, -1.3], [-46, -26, -2], [40, -50, -1]]) leaf(g, x, y, a, 15, 3.6, '#3f8a3c', false);
+    g.strokeStyle = '#4f9a3a'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(34, -96); g.quadraticCurveTo(40, -80, 36, -62); g.quadraticCurveTo(46, -54, 44, -36); g.stroke();
+    for (const [x, y] of [[38, -84], [36, -68], [44, -48]]) leaf(g, x, y, 0.4, 6, 2.6, '#5aa040', false);
+  },
   owlbox(g) {                                     // a heron's stick nest on a tall bamboo pole
     for (const x of [-2, 2]) { g.fillStyle = lgrad(g, x - 1.5, 0, x + 1.5, 0, ['#c8dc80', '#88a83c']); g.fillRect(x - 1.5, -96, 3, 90); g.strokeStyle = INK; g.lineWidth = 0.6; g.strokeRect(x - 1.5, -96, 3, 90); for (let y = -88; y < -6; y += 12) { g.beginPath(); g.moveTo(x - 1.6, y); g.lineTo(x + 1.6, y); stroke(g, '#5a7a20', 0.9); } }
     g.beginPath(); g.ellipse(0, -96, 17, 6, 0, 0, Math.PI * 2); g.fillStyle = '#8a6a3e'; g.fill(); stroke(g, INK, 0.9);
@@ -271,13 +348,58 @@ const COVE_DRAW = {
     for (const [x, y] of [[6, -34], [-8, -36], [2, -40]]) { ell(g, x, y, 1.5, 1.1, '#2ad88a', INK, 0.4); ell(g, x - 0.8, y - 1, 1, 0.6, rgba('#e8fbff', 0.8)); }
   },
 };
+// every place but the meadow keeps its own drawings here (the ridge adds its own in fx9.js)
+const PLACE_DRAW = { cove: COVE_DRAW };
 const _bs8 = buildingSprite;
 buildingSprite = function (type) {
-  if (WORLD !== 'cove' || !COVE_DRAW[type]) return _bs8(type);
-  const key = 'bc_' + type;
+  const D = PLACE_DRAW[WORLD];
+  if (!D || !D[type]) return _bs8(type);
+  const key = 'b' + WORLD + '_' + type;
   if (ART.sprites[key]) return ART.sprites[key];
   const def = BUILDINGS[type], W = def.w * T, Hh = Math.max(124, def.h * T + 64);
-  return ART.sprites[key] = makeSprite(W + 20, Hh, (W + 20) / 2, Hh - 6, COVE_DRAW[type], { edge: 1.6 });
+  return ART.sprites[key] = makeSprite(W + 20, Hh, (W + 20) / 2, Hh - 6, D[type], { edge: 1.6 });
 };
-WORLD_HOOKS.push(() => { if (typeof bURL !== 'undefined') for (const t in COVE_DRAW) delete bURL[t]; });
+WORLD_HOOKS.push(() => { if (typeof bURL !== 'undefined') for (const w in PLACE_DRAW) for (const t in PLACE_DRAW[w]) delete bURL[t]; });
+
+// ---------------------------------------------------------------- the cove's Wonders at work
+// The lighthouse lamp sweeps at night, the canoe house's torches burn, and the sun on the temple glows by day.
+const WONDER_LIVE = {
+  cove: {
+    w_clock(ctx, bx, by, t, night) {
+      const ly = by - 164, a = t * 0.9;
+      if (night > 0.05) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        for (const s of [1, -1]) {
+          const c = Math.cos(a) * s, len = 26 + Math.abs(c) * 150, wd = 9 + (1 - Math.abs(c)) * 22, al = (0.1 + 0.26 * Math.abs(c)) * night;
+          const gr = ctx.createLinearGradient(bx, ly, bx + c * len, ly); gr.addColorStop(0, `rgba(255,240,170,${al.toFixed(3)})`); gr.addColorStop(1, 'rgba(255,240,170,0)');
+          ctx.beginPath(); ctx.moveTo(bx, ly - 3); ctx.lineTo(bx + Math.sign(c || 1) * len, ly - wd); ctx.lineTo(bx + Math.sign(c || 1) * len, ly + wd); ctx.lineTo(bx, ly + 3); ctx.closePath(); ctx.fillStyle = gr; ctx.fill();
+        }
+        const gl = ctx.createRadialGradient(bx, ly, 1, bx, ly, 30); gl.addColorStop(0, `rgba(255,236,150,${(0.55 * night).toFixed(3)})`); gl.addColorStop(1, 'rgba(255,236,150,0)'); ctx.fillStyle = gl; ctx.fillRect(bx - 30, ly - 30, 60, 60);
+        ctx.restore();
+      } else { const x = bx + Math.cos(a) * 8; ctx.globalAlpha = 0.75; ctx.fillStyle = '#fffbe0'; ctx.fillRect(x - 1.2, ly - 9, 2.4, 18); ctx.globalAlpha = 1; }      // by day the lens just turns
+    },
+    w_hall(ctx, bx, by, t, night) {
+      for (const sx of [-74, 74]) flame(ctx, bx + sx, by - 50, t + sx, 0.42 + night * 0.14);
+      if (night > 0.2) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const sx of [-74, 74]) { const gl = ctx.createRadialGradient(bx + sx, by - 54, 1, bx + sx, by - 54, 34); gl.addColorStop(0, `rgba(255,170,70,${(0.3 * night).toFixed(3)})`); gl.addColorStop(1, 'rgba(255,170,70,0)'); ctx.fillStyle = gl; ctx.fillRect(bx + sx - 34, by - 88, 68, 68); } ctx.restore(); }
+    },
+    w_dome(ctx, bx, by, t, night) {
+      const day = 1 - night, sy = by - 174;
+      if (day > 0.1) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const p = 0.75 + 0.25 * Math.sin(t * 1.7), gl = ctx.createRadialGradient(bx, sy, 6, bx, sy, 44); gl.addColorStop(0, `rgba(255,226,120,${(0.34 * day * p).toFixed(3)})`); gl.addColorStop(1, 'rgba(255,226,120,0)'); ctx.fillStyle = gl; ctx.fillRect(bx - 44, sy - 44, 88, 88);
+        ctx.restore();
+        const k = (t * 0.6) % 1; ctx.globalAlpha = Math.sin(k * Math.PI) * day; drawSprite(ctx, ART.icons.ui_star, bx - 9 + ((t * 0.6) | 0) % 3 * 9, sy - 8 + ((t * 0.6) | 0) % 2 * 9, 0.2); ctx.globalAlpha = 1;
+      }
+      for (const sx of [-58, 58]) flame(ctx, bx + sx, by - 36, t + sx, 0.16 + night * 0.3);
+    },
+  },
+};
+const _dbw8 = drawBuilding;
+drawBuilding = function (ctx, b, t, dt) {
+  _dbw8(ctx, b, t, dt);
+  const L = WONDER_LIVE[WORLD];
+  if (b.of || !L || !L[b.type]) return;
+  const d = BUILDINGS[b.type];
+  L[b.type](ctx, (b.x + d.w / 2) * T, (b.y + d.h) * T, t, sunInfo().night, b);
+};
 ;(window.__stage = window.__stage || []).push('fx8.js loaded');

@@ -114,8 +114,9 @@ const _bldgHead7 = PANELS.bldg.head, _bldgBody7 = PANELS.bldg.body, _bldgSig7 = 
 PANELS.bldg.head = p => {
   const b = BMAP[p.id];
   if (!isRuin(b) || !b.restored) return _bldgHead7(p);
-  if (!_rURL[b.type]) _rURL[b.type] = restoredSprite(b.type).c.toDataURL();
-  return `<img class="bimg" style="width:2.8rem;height:2.8rem" src="${_rURL[b.type]}"><h2>${BUILDINGS[b.type].name.replace(/^(Ruined|Beached) /, '')}<small>Restored</small></h2>`;
+  const rk = WORLD + b.type;
+  if (!_rURL[rk]) _rURL[rk] = restoredSprite(b.type).c.toDataURL();
+  return `<img class="bimg" style="width:2.8rem;height:2.8rem" src="${_rURL[rk]}"><h2>${BUILDINGS[b.type].name.replace(/^(Ruined|Beached|Overgrown|Washed-up|Old|Fallen) /, '')}<small>Restored</small></h2>`;
 };
 PANELS.bldg.sig = p => { const b = BMAP[p.id]; if (!b || !isRuin(b)) return _bldgSig7(p); return 'ruin' + (b.restored ? 'r' : b.fix ? 'f' : (b.rq ? Object.keys(b.rq).map(k => Math.min(b.rq[k], S.inv[k] || 0)).join() : '')); };
 PANELS.bldg.body = p => {
@@ -174,7 +175,7 @@ onExtraEvent = function (e) {
     const b = BMAP[e.b], L = LANDMARK[e.type]; if (!b || !L) return true;
     FX.focus((b.x + 1) * T, (b.y + 1) * T - 20, { z: Math.max(R.cam.z, 1.4), go: 0.6, hold: 2, back: true });
     if (UI.panel && UI.panel.type === 'bldg' && UI.panel.id === b.id) closePanel();
-    celebrate({ title: L.name.replace(/^(Ruined|Beached) /, '') + ' restored!', sub: 'Its bonus is doubled: ' + restoredPerk(L), emoji: '✨', big: true });
+    celebrate({ title: L.name.replace(/^(Ruined|Beached|Overgrown|Washed-up|Old|Fallen) /, '') + ' restored!', sub: 'Its bonus is doubled: ' + restoredPerk(L), emoji: '✨', big: true });
     saveGame();
     return true;
   }

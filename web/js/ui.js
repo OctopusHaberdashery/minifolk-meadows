@@ -302,7 +302,7 @@ function minifolkTask(m) {
     case 'fill': return 'Filling a watering can at the well';
     case 'water': return 'Watering crops (' + m.can + ' left in can)';
     case 'fish': return m.path.length ? 'Walking to the dock' : 'Fishing (' + m.hand.length + '/' + mCarry(m) + ' caught)';
-    case 'mend': return m.path.length ? 'Hurrying to a chewed plant' : (inCove() ? 'Shooing crabs' : 'Shooing mice') + ' and tending a chewed plant';
+    case 'mend': return m.path.length ? 'Hurrying to a chewed plant' : wtx('shoo') + ' and tending a chewed plant';
   }
   return '';
 }
@@ -936,7 +936,7 @@ function onGameEvent(e) {
     celebrate({ title: 'The ' + wtx('fair') + '!', sub: wtx('fairSub'), icon: 'star', big: true, fair: true }, () => modal(`<div class="burst">${iconImg('star', 'xl')}</div><h2>The ${wtx('fair')}!</h2><p class="p">${wtx('fairBody')}<br><br>
       Played for <b>${fmtTime(S.playTime)}</b> with <b>${S.minifolks.length}</b> Minifolk and <b>${fmt(S.stats.earned)}</b> coins earned. Your Minifolk get a <b>Golden Crown</b>.</p>
       <div class="sec">What next?</div><div style="text-align:left" class="p"><p>${iconImg('ribbon', 'sm')} <b>Keep farming</b> here for endless <b>Blue Ribbon</b> goals, with prizes for every ribbon.</p>
-      <p>${iconImg(inCove() ? 'carrot' : 'papaya', 'sm')} Or <b>move on</b> and start again somewhere new: ${inCove() ? 'back to a green meadow, or to another cove' : 'sail for <b>Papaya Cove</b>, a tropical lagoon where every crop, tree and animal is new, or begin a fresh meadow'}. You take a <b>Legacy</b> (+10% crop growth and sell prices for each one you've won) and all your hats. This homestead stays saved, and you can move on later from the pause menu.</p></div>
+      <p>${iconImg(WORLDS[WORLD_ORDER.filter(w => w !== WORLD).pop()].icon, 'sm')} Or <b>move on</b> and start again somewhere new: ${WORLD_ORDER.filter(w => w !== WORLD).map(w => WORLDS[w].tx.moveTo).join(', or ')}. Every crop, tree and animal there is different. You take a <b>Legacy</b> (+10% crop growth and sell prices for each one you've won) and all your hats. This homestead stays saved, and you can move on later from the pause menu.</p></div>
       <div class="btns"><button class="btn green" data-a="ok">Keep farming</button><button class="btn" data-a="move">Move on…</button></div>`, a => { closeModal(); if (a === 'move') openMove(); }));
     saveGame();
   } else if (e.t === 'season') {
@@ -971,7 +971,7 @@ window.onBackPressed = handleBack;
 function slotInfo(s) {
   const d = readSlot(s);
   if (!d) return null;
-  const L = WORLD_LEVELS[worldOf(d)], lv = L[Math.min(d.level, L.length - 1)];      // the slot may be in the other place (world12.js)
+  const L = WORLD_LEVELS[worldOf(d)], lv = L[Math.min(d.level, L.length - 1)];      // the slot may be in another place (world12.js)
   return { d, where: WORLDS[worldOf(d)].name, crop: lv.crop || L[24].crop, text: `Level ${d.level + 1} · ${d.minifolks.length} Minifolk · ${fmt(d.coins)} coins`, sub: `Played ${fmtTime(d.playTime)} · saved ${new Date(d.savedAt || d.created).toLocaleString()}` };
 }
 function openSlots(mode) {
@@ -984,7 +984,7 @@ function openSlots(mode) {
   modal(`<h2>${mode === 'new' ? 'Choose a slot' : 'Your homesteads'}</h2>${rows}<div class="btns"><button class="btn" data-a="back">Back</button></div>`, (a, v) => {
     if (a === 'back') closeModal();
     else if (a === 'load') { closeModal(); startGame(+v, false); }
-    else if (a === 'new') { if (coveOpen()) pickPlace(w => { closeModal(); startGame(+v, true, { world: w }); }, () => openSlots(mode)); else { closeModal(); startGame(+v, true); } }
+    else if (a === 'new') { if (placesOpen()) pickPlace(w => { closeModal(); startGame(+v, true, { world: w }); }, () => openSlots(mode)); else { closeModal(); startGame(+v, true); } }
     else if (a === 'del') {
       modal(`<h2>Delete Homestead ${v}?</h2><p class="p">This can't be undone.</p><div class="btns"><button class="btn" data-a="no">Cancel</button><button class="btn red" data-a="yes">Delete</button></div>`,
         b => { if (b === 'yes') { deleteSlot(+v); if (SET.lastSlot == v) { SET.lastSlot = null; saveSettings(); } } openSlots(mode); buildTitleMenu(); });
@@ -1006,7 +1006,7 @@ function buildTitleMenu() {
     AUDIO.unlock(); AUDIO.sfx('click');
     const a = el.dataset.a;
     if (a === 'continue') startGame(last, false);
-    else if (a === 'newgame') { const free = [1, 2, 3].find(s => !readSlot(s)); if (free && !last) startGame(free, true); else openSlots('new'); }
+    else if (a === 'newgame') { const free = [1, 2, 3].find(s => !readSlot(s)); if (free && !last && !placesOpen()) startGame(free, true); else openSlots('new'); }
     else if (a === 'load') openSlots('load');
     else if (a === 'settings') openSettings();
     else if (a === 'help') openHelp();
@@ -1102,7 +1102,7 @@ function openHelp(fromPause) {
     <p>${iconImg('soil', 'sm')} Tap <b>Crops</b>, pick a crop, then tap or drag across plots to plant it. Build more plots from <b>Build</b>; touching plots join into one bed.</p>
     <p>${iconImg('orders', 'sm')} An <b>Orders Board</b> brings requests from the neighbours. Fill them from storage before they expire for extra coins and prizes.</p>
     <p>${iconImg('fertilizer', 'sm')} A <b>Compost Bin</b> turns spent plants (and produce you toss in) into <b>fertilizer</b>. Fertilized soil can give a double harvest.</p>
-    <p>${iconImg(tw('eggs'), 'sm')} <b>Animals</b>: ${inCove() ? 'the guinea fowl run and buffalo barn turn grain into eggs and milk; jewel bee logs make wild honey and speed up nearby crops. Tap a run, barn or goose hut' : 'coops and barns turn grain into eggs and milk; beehives make honey and speed up nearby crops. Tap a coop, barn or duck house'} to buy more animals and to improve it.</p>
+    <p>${iconImg(tw('eggs'), 'sm')} <b>Animals</b>: ${wtx('animals')} to buy more animals and to improve it.</p>
     <p>${iconImg('ui_relic_horseshoe', 'sm')} Clearing the ${wtx('woods')} sometimes turns up coins, wild produce, relics and decorations. Check the <b>Journal</b> for your collection, records and farm stats.</p>
     <p>🔁 Some crops are harvested once and replanted; vines and leafy greens give several harvests; trees and bushes (∞) keep producing.</p>
     <p>🎣 <b>Fishing</b> is optional: build a <b>Fishing Dock</b> beside a ${wtx('pond')} and give a Minifolk the <b>Fish</b> job. Fishing XP brings rarer fish. Tap the dock to reel one in yourself.</p>
