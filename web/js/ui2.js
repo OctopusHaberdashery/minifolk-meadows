@@ -307,7 +307,7 @@ function placeOpen(w) {
   if (i <= 0) return true;
   const won = SET.fairs || {};
   if (WORLD_ORDER.slice(i - 1).some(x => won[x]) || (i === 1 && SET.coveOpen)) return true;
-  for (const s of [1, 2, 3]) { const d = readSlot(s); if (!d) continue; const j = WORLD_ORDER.indexOf(worldOf(d)); if (j >= i || (j === i - 1 && d.won)) return true; }
+  for (const s of SLOTS) { const d = readSlot(s); if (!d) continue; const j = WORLD_ORDER.indexOf(worldOf(d)); if (j >= i || (j === i - 1 && d.won)) return true; }
   return false;
 }
 const placesOpen = () => placeOpen(WORLD_ORDER[1]);
@@ -326,7 +326,7 @@ function openLegacy(world) {
   saveGame();
   world = world || 'meadow';
   const legacy = (S.legacy || 0) + 1, hats = S.hats.slice(), cur = S.slot, where = PLACES[world].name;
-  const rows = [1, 2, 3].map(s => {
+  const rows = SLOTS.map(s => {
     const inf = slotInfo(s), mine = s === cur;
     return `<div class="card slot">${inf ? iconImg(inf.crop, 'xl') : iconImg('soil', 'xl')}<div class="grow"><div class="t">Homestead ${s}${mine ? ' (this one)' : ''}</div><div class="s">${inf ? inf.where + ' · ' + inf.text : 'Empty'}</div></div>
       ${mine ? '' : `<button class="btn sm ${inf ? 'red' : 'green'}" data-a="pick" data-v="${s}">${inf ? 'Replace' : 'Start here'}</button>`}</div>`;

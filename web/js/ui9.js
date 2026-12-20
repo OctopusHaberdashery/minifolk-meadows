@@ -48,7 +48,7 @@ const TA_STYLE = 'width:100%;height:7.5rem;font:.72rem/1.25 monospace;border:2px
 
 // ---------------------------------------------------------------- the window
 function openTransfer() {
-  const rows = [1, 2, 3].map(s => { const inf = slotInfo(s); return inf ? `<div class="card slot">${iconImg(inf.crop, 'lg')}<div class="grow"><div class="t">Homestead ${s}</div><div class="s">${inf.text}</div></div><button class="btn sm green" data-a="out" data-v="${s}">Send</button></div>` : ''; }).join('');
+  const rows = SLOTS.map(s => { const inf = slotInfo(s); return inf ? `<div class="card slot">${iconImg(inf.crop, 'lg')}<div class="grow"><div class="t">Homestead ${s}</div><div class="s">${inf.text}</div></div><button class="btn sm green" data-a="out" data-v="${s}">Send</button></div>` : ''; }).join('');
   modal(`<h2>Move a homestead</h2><p class="p">Take a homestead from one device to another: iPhone, iPad, Android or a browser, in any direction.</p>
     <div class="sec" style="text-align:left">Send one from this device</div>${rows || '<p class="s">There are no homesteads on this device yet.</p>'}
     <div class="sec" style="text-align:left">Bring one in to this device</div>
@@ -113,7 +113,7 @@ function openBring(text, problem) {
   f.onchange = () => { const file = f.files && f.files[0]; if (!file) return; const rd = new FileReader(); rd.onload = () => { $('xferIn').value = String(rd.result || ''); toast('File read. Now choose Bring it in.', false, 'scroll'); }; rd.onerror = () => toast('That file couldn\'t be read.', true); rd.readAsText(file); };
 }
 function chooseSlot(d, raw) {
-  const rows = [1, 2, 3].map(s => { const inf = slotInfo(s); return `<div class="card slot">${inf ? iconImg(inf.crop, 'lg') : iconImg('soil', 'lg')}<div class="grow"><div class="t">Homestead ${s}</div><div class="s">${inf ? inf.text : 'Empty meadow'}</div></div><button class="btn sm ${inf ? 'red' : 'green'}" data-a="put" data-v="${s}">${inf ? 'Replace' : 'Put it here'}</button></div>`; }).join('');
+  const rows = SLOTS.map(s => { const inf = slotInfo(s); return `<div class="card slot">${inf ? iconImg(inf.crop, 'lg') : iconImg('soil', 'lg')}<div class="grow"><div class="t">Homestead ${s}</div><div class="s">${inf ? inf.text : 'Empty meadow'}</div></div><button class="btn sm ${inf ? 'red' : 'green'}" data-a="put" data-v="${s}">${inf ? 'Replace' : 'Put it here'}</button></div>`; }).join('');
   modal(`<h2>Where should it go?</h2><div class="card sel"><div class="t">The homestead you're bringing in</div><div class="s">${saveLine(d)}</div></div>${rows}<div class="btns"><button class="btn" data-a="back">Back</button></div>`, (a, v) => {
     if (a === 'back') { openBring(raw); return; }
     const s = +v, put = () => {

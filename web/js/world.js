@@ -934,6 +934,7 @@ function checkLevel() {
 
 // ---------------------------------------------------------------- save / load
 const SAVE_KEY = s => 'minifolk_meadows_slot_' + s;
+const SLOTS = [1, 2, 3, 4, 5];      // the homesteads a device can hold (three until v3.6.1; the first three are the same slots as before)
 function serialize() {
   return JSON.stringify({
     ...S,

@@ -976,7 +976,7 @@ function slotInfo(s) {
   return { d, where: WORLDS[worldOf(d)].name, crop: lv.crop || L[24].crop, text: `Level ${d.level + 1} · ${d.minifolks.length} Minifolk · ${fmt(d.coins)} coins`, sub: `Played ${fmtTime(d.playTime)} · saved ${new Date(d.savedAt || d.created).toLocaleString()}` };
 }
 function openSlots(mode) {
-  const rows = [1, 2, 3].map(s => {
+  const rows = SLOTS.map(s => {
     const inf = slotInfo(s);
     return `<div class="card slot">${inf ? iconImg(inf.crop, 'xl') : iconImg('soil', 'xl')}<div class="grow"><div class="t">Homestead ${s}</div><div class="s">${inf ? inf.where + ' · ' + inf.text + '<br>' + inf.sub : 'Empty'}</div></div>
       <div style="display:flex;flex-direction:column;gap:.3rem">${inf ? `<button class="btn sm green" data-a="load" data-v="${s}">Play</button>` : `<button class="btn sm green" data-a="new" data-v="${s}">New</button>`}
@@ -997,7 +997,7 @@ function buildTitleMenu() {
   const items = [];
   if (last) items.push(`<button class="btn green" data-a="continue">▶ Continue</button>`);
   items.push(`<button class="btn ${last ? '' : 'green'}" data-a="newgame">New Homestead</button>`);
-  if ([1, 2, 3].some(s => readSlot(s))) items.push(`<button class="btn" data-a="load">Load</button>`);
+  if (SLOTS.some(s => readSlot(s))) items.push(`<button class="btn" data-a="load">Load</button>`);
   items.push(`<button class="btn" data-a="settings">${iconImg('gear', 'sm')} Settings</button>`);
   items.push(`<button class="btn" data-a="help">How to Play</button>`);
   if (window.AndroidBridge && AndroidBridge.exitApp) items.push(`<button class="btn" data-a="quit">Quit</button>`);
@@ -1007,7 +1007,7 @@ function buildTitleMenu() {
     AUDIO.unlock(); AUDIO.sfx('click');
     const a = el.dataset.a;
     if (a === 'continue') startGame(last, false);
-    else if (a === 'newgame') { const free = [1, 2, 3].find(s => !readSlot(s)); if (free && !last && !placesOpen()) startGame(free, true); else openSlots('new'); }
+    else if (a === 'newgame') { const free = SLOTS.find(s => !readSlot(s)); if (free && !last && !placesOpen()) startGame(free, true); else openSlots('new'); }
     else if (a === 'load') openSlots('load');
     else if (a === 'settings') openSettings();
     else if (a === 'help') openHelp();

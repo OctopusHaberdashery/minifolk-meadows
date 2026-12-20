@@ -171,7 +171,7 @@ the tablet can't keep that smooth; Settings changes it either way. With **Keep s
 the browser to hold the screen awake while the game is in front.
 
 The game only progresses while it is open on screen. There is no offline progress.
-Saves are written to the app's private storage (3 slots, autosave every minute by default,
+Saves are written to the app's private storage (5 slots, autosave every minute by default,
 plus on pause and level-up).
 
 ## Layout
@@ -349,6 +349,13 @@ them work now.
 What has been explained is remembered with the settings (`SET.tips`), not in a homestead's save: the save format is
 the same as v3.6.
 
+## Five save slots (v3.6.2)
+
+A device now holds five homesteads, not three (`SLOTS` in `js/world.js`), enough for one in each place. Homesteads
+1 to 3 are the same slots as before and are not touched. Homesteads 4 and 5 appear everywhere slots are listed:
+Load, New Homestead, moving on after a Fair, and Move a save. A homestead in slot 4 or 5 stays on the device but is
+not listed by v3.6.1 or earlier.
+
 ## Renamed in v3.1
 
 The game had a different name before v3.1. From v3.1 on, the game, its little folk, the Android app and the download
@@ -369,7 +376,7 @@ are all called Minifolk Meadows. What that means for a homestead you already hav
 ## Rolling back
 
 Every release is kept: the source at its git tag (`v2.0`, `v2.1`, ...) and its APK on the Releases page. The web app
-as it stood at v2.0 is kept on the `web-v2.0` branch, and each later build the same way (`web-v2.1` … `web-v3.6`).
+as it stood at v2.0 is kept on the `web-v2.0` branch, and each later build the same way (`web-v2.1` … `web-v3.6.1`).
 Saves are the same format in both directions up to v2.8. v3.0 made the map bigger, so a save written by v3.0 will not open in an older
 version; v3.0 opens every older save. v3.1 renamed the game (see above), and a save written by v3.1 will not open in v3.0.1 or earlier.
 A Papaya Cove homestead (v3.4) will not open in v3.3 or earlier, nor a Rhubarb Ridge one (v3.5) in v3.4.1 or earlier, nor a Dragonmelon Dome or Wobblefruit World one (v3.6) in v3.5 or earlier; meadow homesteads open in all of them.
