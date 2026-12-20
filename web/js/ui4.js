@@ -262,7 +262,7 @@ function tapFeel(w, t, sx, sy) {
   if (bid && BMAP[bid]) {
     const b = BMAP[bid], ty = b.of ? 'site' : b.type;
     if (!b.of) FX.pop('b' + b.id, 'bounce', 0.42, 0.07);
-    const snd = { coop: 'cluck', barn: 'moo', duckhouse: 'quack', doghouse: 'bark', cattree: 'meow', owlbox: 'hoot', well: 'plop', fountain: 'plop', birdbath: 'plop', dock: 'plop', site: 'tap', hive: 'rustle', flowers: 'rustle', topiary: 'rustle', gnome: 'tink', statue: 'tink', lantern: 'tink' }[ty];
+    const snd = { coop: 'cluck', barn: 'moo', duckhouse: 'quack', jellymoor: 'tink', doghouse: 'bark', cattree: 'meow', owlbox: 'hoot', well: 'plop', fountain: 'plop', birdbath: 'plop', dock: 'plop', site: 'tap', hive: 'rustle', flowers: 'rustle', topiary: 'rustle', gnome: 'tink', statue: 'tink', lantern: 'tink' }[ty];
     AUDIO.sfx(snd || 'knock');
     return false;
   }

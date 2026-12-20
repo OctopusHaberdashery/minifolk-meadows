@@ -1,5 +1,6 @@
 // Minifolk Meadows — world, part 12: which place a homestead is in.
-// Every homestead is in the meadow, in Papaya Cove (cove.js) or on Rhubarb Ridge (ridge.js). The lists of crops,
+// Every homestead is in the meadow, in Papaya Cove (cove.js), on Rhubarb Ridge (ridge.js) or in Dragonmelon Dome
+// (moon.js). The lists of crops,
 // goods, recipes, fish, trees and levels hold every place's things while the game loads, so that every picture gets
 // painted; setWorld() then cuts each list down to the one place, and swaps the names and sentences that differ
 // between them. It runs whenever a homestead is started or opened, before anything of it is built.
@@ -66,8 +67,49 @@ const WORLDS = {
       moveTo: 'climb to <b>Rhubarb Ridge</b>, a frosty high valley',
     },
   },
+  moon: {
+    id: 'moon', name: 'Dragonmelon Dome', icon: 'dragonmelon',
+    blurb: 'A great glass dome on the Moon. Carrobeets to cocoamonds, every crop spliced from two; quilkies and alpacows, pengucks, glowbees and robot guards: all new.',
+    cover: ['', 'Tanglevine', 'Puffcap', 'Bubble Tree', 'Moon Rock', 'Reservoir'],
+    herd: { coop: { one: 'quilkie', many: 'quilkies', out: 'quilkieeggs', emoji: '🐤' }, barn: { one: 'alpacow', many: 'alpacows', out: 'alpacowmilk', emoji: '🦙' }, duckhouse: { one: 'penguck', many: 'pengucks', out: 'penguckeggs', emoji: '🐧' } },
+    tx: {
+      place: 'dome', fair: 'Grand Earthrise Gala', fairThe: 'the Gala', fairSub: 'Your dome is the talk of the solar system',
+      fairBody: 'Shuttles came from every colony to taste your relish, jams, ales and moonshine. Your little dome is the talk of the solar system.',
+      fairDone: 'Grand Earthrise Gala complete! The dome is yours.',
+      pipFirst: `Hi! I'm <b>Pip</b>. I'll plant and pull these carrobeets and carry them to the cargo pod. Watch them grow!`,
+      pestMouse: 'Escaped hamsters are nibbling your crops! Minifolk will shoo them, but a <b>Scout Drone Pad</b> or <b>Mecha-Cat Post</b> (Build → Farm) stops them for good.',
+      pestSquirrel: 'Sugar gliders are stealing ripe crops! A <b>Robo-Pup Kennel</b> or <b>Mecha-Cat Post</b> (Build → Farm) will chase them off.',
+      gather: 'Picking up pecashews', nutHeavy: 'Heavy with pecashews. They\'ll fall once the ones underneath are picked up',
+      nutStages: ['In flower', 'Pecashews swelling', 'Shells browning'], bees: 'Flowers for glowbees', woods: 'wild growth', pond: 'reservoir', river: 'canal',
+      shoo: 'Shooing hamsters',
+      animals: 'the quilkie coop and alpacow barn turn grain into eggs and milk; glowbee hives make glow honey and speed up nearby crops. Tap a coop, barn or penguck pod',
+      preen: 'The pengucks shed soft down into storage as they go, handy for pillows',
+      moveTo: 'take the shuttle to <b>Dragonmelon Dome</b>, a farm under glass on the Moon',
+    },
+  },
+  xeno: {
+    id: 'xeno', name: 'Wobblefruit World', icon: 'wobblefruit',
+    blurb: 'A small planet many lightyears from Earth, under two suns. Nothing here grows anywhere else: whirlroots to starhearts, trilliks and brontles, driftjellies and zizzbugs. The last and longest farm of all.',
+    cover: ['', 'Coilweed', 'Glowcap', 'Elder Glowcap', 'Crystal Outcrop', 'Pool'],
+    herd: { coop: { one: 'trillik', many: 'trilliks', out: 'trillikeggs', emoji: '🐣' }, barn: { one: 'brontle', many: 'brontles', out: 'brontlemilk', emoji: '🦕' }, duckhouse: { one: 'wibblefin', many: 'wibblefins', out: 'wibbleeggs', emoji: '🐡' } },
+    tx: {
+      place: 'planet', fair: 'Grand Zorvaloo Starfeast', fairThe: 'the Starfeast', fairSub: 'Your farm is the talk of the galaxy',
+      fairBody: 'Ships came from every star to taste your relish, jams, ales and elixirs, and stayed for the pudding. Your little farm is the talk of the galaxy, and there is nowhere further to go: you have farmed it all.',
+      fairDone: 'Grand Zorvaloo Starfeast complete! The planet is yours.',
+      pipFirst: `Hi! I'm <b>Pip</b>. I'll plant and pull these whirlroots and carry them to the great shell. Watch them grow!`,
+      pestMouse: 'Gnawlings are nibbling your crops! Minifolk will shoo them, but a <b>Skyray Perch</b> or <b>Slinkit Post</b> (Build → Farm) stops them for good.',
+      pestSquirrel: 'Snatchwings are stealing ripe crops! A <b>Hexapup Den</b> or <b>Slinkit Post</b> (Build → Farm) will chase them off.',
+      gather: 'Picking up knocknuts', nutHeavy: 'Heavy with knocknuts. They\'ll fall once the ones underneath are picked up',
+      nutStages: ['In bud', 'Knocknuts swelling', 'Shells hardening'], bees: 'Flowers for zizzbugs', woods: 'wilds', pond: 'pool', river: 'river',
+      shoo: 'Shooing gnawlings',
+      animals: 'trillik nests and brontle byres turn grain into eggs and milk; zizzbug combs make honey and speed up nearby crops. Tap a nest, byre or wibblefin hut',
+      preen: 'The wibblefins shed soft fluff into storage as they go, handy for pillows',
+      moveTo: 'board the starship to <b>Wobblefruit World</b>, a farm on a planet many lightyears from Earth',
+    },
+  },
 };
-const WORLD_ORDER = ['meadow', 'cove', 'ridge'];
+// The places open one after another, in this order: winning the Fair in one opens the next (see placeOpen in ui2.js).
+const WORLD_ORDER = ['meadow', 'cove', 'ridge', 'moon', 'xeno'];
 const wtx = k => WORLDS[WORLD].tx[k];
 const worldOf = d => d && WORLDS[d.world] ? d.world : 'meadow';
 const inCove = () => WORLD === 'cove';
@@ -99,10 +141,45 @@ QUEST_LINES.ridge = [
   { k: 'bank', a: 'ryeflour', n: 5, r: 120, tx: `Tap the Windmill, choose <b>Rye Flour</b>, and bank 5 bags.` },
 ].concat(QUEST_LINE.slice(10));
 
+QUEST_LINES.moon = [
+  { k: 'bank', a: 'carrobeet', n: 3, r: 80, tx: `Hi, I'm <b>Pip</b>! Watch me pull up these carrobeets and carry them to the cargo pod.` },
+  { k: 'sell', n: 5, r: 170, tool: 'coins', tx: `Tap the <b>coins</b> up top and sell 5 carrobeets at the Market.` },
+  { k: 'build', a: 'creator', n: 1, ri: ['carrobeet', 8], tool: 'build', tx: `Open <b>Build → Homestead</b> and place a <b>Minifolk Creator</b>. I'll build it myself, piece by piece!` },
+  { k: 'made', n: 1, r: 60, tx: `Tap the <b>Minifolk Creator</b> and turn 8 carrobeets into a brand-new Minifolk!` },
+  { k: 'plots', n: 12, r: 60, tool: 'build', tx: `More hands, more carrobeets! <b>Build → Farm</b>: add 3 more Grow Beds.` },
+  { k: 'clear', n: 3, r: 60, tool: 'clear', tx: `Tap <b>Clear</b> and cut back 3 tanglevines or puffcaps to make room.` },
+  { k: 'level', n: 1, r: 80, tx: `Bank 25 carrobeets and we'll unlock <b>Whice</b>.` },
+  { k: 'plant', a: 'whice', n: 4, r: 60, tool: 'crops', tx: `Tap <b>Crops</b>, pick Whice, then tap 4 beds to plant it.` },
+  { k: 'build', a: 'mill', n: 1, r: 120, tool: 'build', tx: `Build a <b>Turbine Mill</b> (Build → Crafting) to grind whice into flour.` },
+  { k: 'bank', a: 'whiceflour', n: 5, r: 120, tx: `Tap the Turbine Mill, choose <b>Whice Flour</b>, and bank 5 bags.` },
+].concat(QUEST_LINE.slice(10).map(q => Object.assign({}, q, { tx: q.tx.replace('Stone Well', 'Water Recycler').replace('A <b>Compost Bin</b>', 'A <b>Bio-Digester</b>').replace('Orders Board</b> (Build → Homestead) so the neighbours', 'Orders Board</b> (Build → Homestead) so the other domes') })));
+
+QUEST_LINES.xeno = [
+  { k: 'bank', a: 'whirlroot', n: 3, r: 80, tx: `Hi, I'm <b>Pip</b>! Watch me pull up these whirlroots and carry them to the great shell.` },
+  { k: 'sell', n: 5, r: 170, tool: 'coins', tx: `Tap the <b>coins</b> up top and sell 5 whirlroots at the Star Bazaar.` },
+  { k: 'build', a: 'creator', n: 1, ri: ['whirlroot', 8], tool: 'build', tx: `Open <b>Build → Homestead</b> and place a <b>Minifolk Creator</b>. I'll build it myself, piece by piece!` },
+  { k: 'made', n: 1, r: 60, tx: `Tap the <b>Minifolk Creator</b> and turn 8 whirlroots into a brand-new Minifolk!` },
+  { k: 'plots', n: 12, r: 60, tool: 'build', tx: `More hands, more whirlroots! <b>Build → Farm</b>: add 3 more Spore Beds.` },
+  { k: 'clear', n: 3, r: 60, tool: 'clear', tx: `Tap <b>Clear</b> and cut back 3 patches of coilweed or glowcaps to make room.` },
+  { k: 'level', n: 1, r: 80, tx: `Bank 25 whirlroots and we'll unlock <b>Glimmergrain</b>.` },
+  { k: 'plant', a: 'glimgrain', n: 4, r: 60, tool: 'crops', tx: `Tap <b>Crops</b>, pick Glimmergrain, then tap 4 beds to plant it.` },
+  { k: 'build', a: 'mill', n: 1, r: 120, tool: 'build', tx: `Build a <b>Whirl Mill</b> (Build → Crafting) to grind glimmergrain into flour.` },
+  { k: 'bank', a: 'glimflour', n: 5, r: 120, tx: `Tap the Whirl Mill, choose <b>Glimmer Flour</b>, and bank 5 bags.` },
+].concat(QUEST_LINE.slice(10).map(q => Object.assign({}, q, { tx: q.tx.replace('Stone Well', 'Dew Catcher').replace('A <b>Compost Bin</b>', 'A <b>Mulch Pod</b>') })));
+
+// The last place keeps an animal found nowhere else: driftjellies, tethered above a Jelly Mooring, shed stardrops.
+// They are a herd like the hens, cows and ducks (world8.js), with their own two improvements.
+HERD.jellymoor = { one: 'driftjelly', many: 'driftjellies', start: 2, max: 6, cost: 40000, grow: 1.7, each: 0.3, out: 'stardrops', emoji: '🎐', sfx: 'tink', where: 'air',
+  outTx: 'They\'re bobbing above the mooring.', fullTx: 'The mooring is full.' };
+SHOP_UP.jellymoor = [
+  { id: 'nests', kind: 'more', name: 'Dew bells', verb: 'Hang them', max: 3, cost: 150000, grow: 2.5, each: 0.15 },
+  { id: 'feed', kind: 'thrift', name: 'Nectar trough', verb: 'Carve one', max: 3, cost: 100000, grow: 2.5, each: 0.2 },
+];
+
 // the Recipe Book's chains, with each step swapped for the place's twin and named for what it makes there
 function placeChains(list, w) {
   const P = PLACE[w], t = id => TWINS[w][id] || id;
-  return list.map((c, i) => ({ name: P.chains[i] || c.name, steps: P.chainFix[c.name] || c.steps.map(s => [t(s[0])].concat(s[1] ? [s[1]] : [], s[2] ? [s[2].map(t)] : [])) }));
+  return list.map((c, i) => ({ name: P.chains[i] || c.name, steps: P.chainFix[c.name] || c.steps.map(s => [t(s[0])].concat(s[1] ? [s[1]] : [], s[2] ? [s[2].map(t)] : [])) })).concat(P.chainsAdd || []);
 }
 
 const WORLD_ALL = {}, WORLD_KEEP = { b: {}, trees: {} }, WORLD_HOOKS = [];
@@ -119,6 +196,9 @@ function setWorld(id) {
   // the trees that can be planted: only this place's are on the Build menu
   for (const t of WORLD_ALL.TREES) { if (BUILDINGS[t.id]) WORLD_KEEP.trees[t.id] = BUILDINGS[t.id]; delete BUILDINGS[t.id]; }
   for (const t of TREES) BUILDINGS[t.id] = WORLD_KEEP.trees[t.id];
+  // a building that stands in one place only is on the Build menu there and nowhere else
+  if (!WORLD_KEEP.only) { WORLD_KEEP.only = {}; for (const t in BUILDINGS) if (BUILDINGS[t].only) WORLD_KEEP.only[t] = BUILDINGS[t]; }
+  for (const t in WORLD_KEEP.only) { if (WORLD_KEEP.only[t].only === id) BUILDINGS[t] = WORLD_KEEP.only[t]; else delete BUILDINGS[t]; }
   // names and descriptions that differ (the Wonders' among them: each place builds its own three)
   const own = PLACE[id] ? PLACE[id].buildings : {};
   for (const w in PLACE) for (const t in PLACE[w].buildings) {

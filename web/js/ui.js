@@ -926,17 +926,18 @@ function onGameEvent(e) {
     const L = e.level, cr = CROP[e.crop];
     const newB = Object.keys(BUILDINGS).filter(t => BUILDINGS[t].lvl === L);
     const newR = RECIPES.filter(r => r.lvl === L);
-    celebrate({ title: 'Level ' + (L + 1) + '!', sub: cr.name + ' unlocked', icon: e.crop, big: true }, () => modal(`<div class="burst">${iconImg(e.crop, 'xl')}</div><h2>Level ${L + 1}!</h2><p class="p">New crop unlocked: <b>${cr.name}</b>.<br>A ${cr.name} Minifolk is ${cr.minifolk.trait.toLowerCase()} — speed ${cr.minifolk.speed}, carries ${cr.minifolk.carry}.</p>` +
+    celebrate({ title: 'Level ' + (L + 1) + '!', sub: cr.name + ' unlocked', icon: e.crop, big: true }, () => modal(`<div class="burst">${iconImg(e.crop, 'xl')}</div><h2>Level ${L + 1}!</h2><p class="p">New crop unlocked: <b>${cr.name}</b>${cr.of ? ', spliced from ' + cr.of : ''}.${cr.lore ? ' ' + cr.lore : ''}<br>A ${cr.name} Minifolk is ${cr.minifolk.trait.toLowerCase()} — speed ${cr.minifolk.speed}, carries ${cr.minifolk.carry}.</p>` +
       (newB.length ? `<div class="sec">New buildings</div><div class="row wrap" style="justify-content:center">${newB.map(t => `<span class="chip"><img class="ico" src="${buildingURL(t)}">${BUILDINGS[t].name}</span>`).join('')}</div>` : '') +
       (newR.length ? `<div class="sec">New recipes</div><div class="row wrap" style="justify-content:center">${newR.map(r => `<span class="chip">${iconImg(r.out[0], 'sm')}${ITEM[r.out[0]].name}</span>`).join('')}</div>` : '') +
       `<div class="btns"><button class="btn green" data-a="ok">Wonderful!</button></div>`, () => closeModal()));
     saveGame();
   } else if (e.t === 'fair') {
-    unlockHat('crown'); SET.coveOpen = true; saveSettings();
+    unlockHat('crown'); SET.coveOpen = true; (SET.fairs = SET.fairs || {})[WORLD] = 1; saveSettings();      // winning here opens the next place (placeOpen in ui2.js)
+    const nw = WORLDS[WORLD_ORDER[WORLD_ORDER.indexOf(WORLD) + 1]];
     celebrate({ title: 'The ' + wtx('fair') + '!', sub: wtx('fairSub'), icon: 'star', big: true, fair: true }, () => modal(`<div class="burst">${iconImg('star', 'xl')}</div><h2>The ${wtx('fair')}!</h2><p class="p">${wtx('fairBody')}<br><br>
       Played for <b>${fmtTime(S.playTime)}</b> with <b>${S.minifolks.length}</b> Minifolk and <b>${fmt(S.stats.earned)}</b> coins earned. Your Minifolk get a <b>Golden Crown</b>.</p>
       <div class="sec">What next?</div><div style="text-align:left" class="p"><p>${iconImg('ribbon', 'sm')} <b>Keep farming</b> here for endless <b>Blue Ribbon</b> goals, with prizes for every ribbon.</p>
-      <p>${iconImg(WORLDS[WORLD_ORDER.filter(w => w !== WORLD).pop()].icon, 'sm')} Or <b>move on</b> and start again somewhere new: ${WORLD_ORDER.filter(w => w !== WORLD).map(w => WORLDS[w].tx.moveTo).join(', or ')}. Every crop, tree and animal there is different. You take a <b>Legacy</b> (+10% crop growth and sell prices for each one you've won) and all your hats. This homestead stays saved, and you can move on later from the pause menu.</p></div>
+      <p>${iconImg(nw ? nw.icon : WORLDS[WORLD].icon, 'sm')} Or <b>move on</b>: ${nw ? `winning ${wtx('fairThe')} has opened the way, and you can now ${nw.tx.moveTo}, where every crop, tree and animal is different` : 'start afresh in any place you have farmed'}. You take a <b>Legacy</b> (+10% crop growth and sell prices for each one you've won) and all your hats. This homestead stays saved, and you can move on later from the pause menu.</p>${nw ? nextPlaceCard(nw.id) : ''}</div>
       <div class="btns"><button class="btn green" data-a="ok">Keep farming</button><button class="btn" data-a="move">Move on…</button></div>`, a => { closeModal(); if (a === 'move') openMove(); }));
     saveGame();
   } else if (e.t === 'season') {
@@ -1075,7 +1076,7 @@ function openSettings(fromPause) {
       if ((k === 'quality' && val !== oldQ) || (k === 'look' && val !== oldL)) { R.setQuality(SET.quality); if (typeof lookChanged === 'function') lookChanged(); for (const kk in bURL) delete bURL[kk]; for (const kk in mURL) delete mURL[kk]; }
       openSettings(fromPause);
     } else if (a === 'reset') {
-      const ls = SET.lastSlot; SET = Object.assign({}, SET_DEFAULT, { lastSlot: ls }); saveSettings(); applySettings(); R.setQuality(SET.quality); openSettings(fromPause);
+      const ls = SET.lastSlot; SET = Object.assign({}, SET_DEFAULT, { lastSlot: ls }, SET.fairs ? { fairs: SET.fairs } : {}, SET.coveOpen ? { coveOpen: true } : {}); saveSettings(); applySettings(); R.setQuality(SET.quality); openSettings(fromPause);
     } else if (a === 'done') { if (fromPause) openPause(); else closeModal(); }
     else if (a === 'speedtest') {
       if (!UI.inGame) { toast('Open a homestead first, then run the speed test from its Settings.', true); return; }

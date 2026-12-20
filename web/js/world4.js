@@ -45,7 +45,7 @@ function finishSite(b) {
   delete b.of; delete b.con; b.type = type;
   if (d.proc) Object.assign(b, { recipe: null, repeat: true, phase: 'idle', got: {}, transit: {}, t: 0, out: 0, claim: 0 });
   if (type === 'creator') Object.assign(b, { queue: [], t: 0 });
-  if (type === 'coop' || type === 'barn' || type === 'hive' || type === 'duckhouse') { const r = RECIPES.find(x => x.at === type && recipeUnlocked(x)); if (r) setRecipe(b, r.id); }
+  if (type === 'coop' || type === 'barn' || type === 'hive' || type === 'duckhouse' || d.herd) { const r = RECIPES.find(x => x.at === type && recipeUnlocked(x)); if (r) setRecipe(b, r.id); }
   if (type === 'greenhouse') {
     for (let yy = 0; yy < d.h; yy++) for (let xx = 0; xx < d.w; xx++) {
       const t = idx(b.x + xx, b.y + yy);

@@ -527,6 +527,10 @@ const FOUND_DECOR = ['gnome', 'wheel', 'stump', 'birdbath', 'statue'];
 TREES.forEach(t => BUILDINGS[t.id] = { name: t.name, w: 1, h: 1, cost: 0, grow: 1, lvl: 3, cat: 'trees', max: 12, proc: 1, tree: 1,
   desc: `Plant ${/^[aeiou]/i.test(t.seedName) ? 'an' : 'a'} ${t.seedName.toLowerCase()}. Once it grows up it gives ${ITEM[t.prod].name.toLowerCase()} on its own.` });
 
+// A place may have a building of its own that stands nowhere else (the last place's jelly mooring): "only" names the
+// place, and setWorld (world12.js) takes it off the Build menu everywhere else.
+for (const w in PLACE) for (const t in PLACE[w].build || {}) BUILDINGS[t] = Object.assign({ only: w }, PLACE[w].build[t]);
+
 // ---------------------------------------------------------------- levels
 // Level i unlocks LEVELS[i].crop. req counts lifetime production (harvests + crafted goods).
 const LEVELS = [
@@ -566,7 +570,7 @@ const LEVELS = [
   { crop: null, fair: true, req: { cake: 25, hotcocoa: 25, gin: 20, whiskey: 20, brandy: 20, quilt: 20, kimchi: 60, jam: 60, beer: 80, wine: 30 } },
 ];
 LEVELS.forEach(l => { if (l.req) for (const k in l.req) l.req[k] = Math.max(1, Math.round(l.req[k] * PACE)); });
-// the same climb in each place: the cove's and the ridge's levels ask for their own twin of whatever the meadow's ask for
+// the same climb in each place: each one's levels ask for its own twin of whatever the meadow's ask for (the last place adds ten more)
 const WORLD_LEVELS = { meadow: LEVELS.slice() };
 for (const w in PLACE) WORLD_LEVELS[w] = placeLevels(LEVELS, w);
 

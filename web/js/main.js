@@ -196,7 +196,8 @@ function frame(now) {
     acc = Math.max(0, acc);
   }
   while (EV.length) { const e = EV.shift(); if (R.ready) R.onEvent(e); if (UI.inGame) onGameEvent(e); }
-  if (!UI.inGame) { titleT += dt; R.cam.x = (CX - 0.5) * T + Math.sin(titleT * 0.05) * T * 3; }
+  if (UI.show) UI.show(dt);      // the film of the place ahead drives the camera itself (ui11.js)
+  else if (!UI.inGame) { titleT += dt; R.cam.x = (CX - 0.5) * T + Math.sin(titleT * 0.05) * T * 3; }
   R._dt = dt;
   R.draw(dt);
   if (UI.inGame) {

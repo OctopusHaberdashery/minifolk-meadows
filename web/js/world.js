@@ -109,7 +109,7 @@ function addBuilding(type, x, y, free) {
   if (type === 'creator') Object.assign(b, { queue: [], t: 0 });
   S.buildings.push(b);
   BMAP[b.id] = b;
-  if (type === 'coop' || type === 'barn' || type === 'hive' || type === 'duckhouse' || BUILDINGS[type].tree) { const r = RECIPES.find(x => x.at === type && recipeUnlocked(x)); if (r) setRecipe(b, r.id); }
+  if (type === 'coop' || type === 'barn' || type === 'hive' || type === 'duckhouse' || BUILDINGS[type].herd || BUILDINGS[type].tree) { const r = RECIPES.find(x => x.at === type && recipeUnlocked(x)); if (r) setRecipe(b, r.id); }
   if (BUILDINGS[type].tree) b.age = 0;
   if (!free) S.built[type] = (S.built[type] || 0) + 1;
   return b;

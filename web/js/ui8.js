@@ -109,7 +109,7 @@ function shopCard(b) {
     const n = shopUp(b, U.id), full = n >= U.max, c = shopUpCost(b, U.id), pc = Math.round(U.each * 100), lag = n ? shopLag(b, U.id) : { list: [], cost: 0 };
     const what = U.kind === 'fast' ? (n ? `Works <b>${pc * n}% faster</b>.` : 'Works faster.') + (full ? '' : ` Each step adds ${pc}%.`)
       : U.kind === 'more' ? (n ? `<b>${pc * n}%</b> of batches give one extra.` : 'Sometimes gives one extra from a batch.') + (full ? '' : ` Each step adds ${pc}%.`)
-      : U.kind === 'thrift' ? (n ? `<b>${pc * n}%</b> of batches use no feed: the grain goes back to storage.` : 'Makes the feed go further: some batches use none.') + (full ? '' : ` Each step adds ${pc}%.`)
+      : U.kind === 'thrift' ? (n ? `<b>${pc * n}%</b> of batches use no feed: it goes back to storage.` : 'Makes the feed go further: some batches use none.') + (full ? '' : ` Each step adds ${pc}%.`)
       : U.kind === 'feather' ? (n ? `<b>${n} more feather${n === 1 ? '' : 's'}</b> from every batch.` : 'A feather more from every batch.') + (full ? '' : ' Each step adds one.')
       : n && millWind(b) ? 'It has found the wind: grinding <b>twice as fast</b> while it rains.' : 'Turns the cap into the wind: twice as fast while it rains.';
     return `<div class="row" style="margin-top:.35rem"><div class="grow"><div class="t">${U.name} <span class="s">${U.max > 1 ? `${n} of ${U.max}` : n ? 'fitted' : 'not fitted'}</span></div><div class="s">${what}</div>
@@ -125,7 +125,7 @@ PANELS.proc.body = p => {
   if (!H) return (SHOP_UP[b.type] ? shopCard(b) : '') + _procBody8(p);
   const n = herdOf(b), full = n >= H.max, c = herdCost(b), pct = Math.round((herdMult(b) - 1) * 100), pond = H.where === 'pond';
   return `<div class="card"><div class="row"><span style="font-size:1.9rem">${H.emoji}</span><div class="grow"><div class="t">${n} ${n === 1 ? H.one : H.many} <span class="s">of ${H.max}</span></div>
-    <div class="s">${pct ? `${ITEM[H.out].name} ${(TWIN_BACK[H.out] || H.out) === 'milk' ? 'comes' : 'come'} <b>${pct}% faster</b>.` : pond ? `They're out on the ${wtx('pond')}.` : `They're out in the yard.`} ${full ? (pond ? 'The pond is full.' : 'The yard is full.') : `Each extra ${H.one} adds ${Math.round(H.each * 100)}%.`}</div></div>
+    <div class="s">${pct ? `${ITEM[H.out].name} ${(TWIN_BACK[H.out] || H.out) === 'milk' ? 'comes' : 'come'} <b>${pct}% faster</b>.` : H.outTx || (pond ? `They're out on the ${wtx('pond')}.` : `They're out in the yard.`)} ${full ? (H.fullTx || (pond ? 'The pond is full.' : 'The yard is full.')) : `Each extra ${H.one} adds ${Math.round(H.each * 100)}%.`}</div></div>
     ${full ? '' : `<button class="btn sm green ${S.coins < c ? 'dis' : ''}" data-a="herd">${iconImg('coin', 'sm')}${fmt(c)}<br>Buy a ${H.one}</button>`}</div></div>` + (SHOP_UP[b.type] ? shopCard(b) : '') + _procBody8(p);
 };
 PANELS.proc.act = (a, v, P, el) => {

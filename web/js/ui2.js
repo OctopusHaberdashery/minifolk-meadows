@@ -296,16 +296,29 @@ function onExtraEvent(e) {
 }
 
 // ---------------------------------------------------------------- legacy: moving on after the Fair
-// Once the Fair (or the cove's Feast, or the ridge's Frost Fair) is won, a homestead can stay and farm for ribbons, or
-// move on: to Papaya Cove or Rhubarb Ridge, where every crop, tree and animal is new, or to a fresh meadow. The new
-// place starts from nothing but a Legacy (+10% growth and prices for each one won) and the hats; the old homestead
-// stays saved in its slot.
-const placesOpen = () => !!SET.coveOpen || [1, 2, 3].some(s => { const d = readSlot(s); return d && (d.won || worldOf(d) !== 'meadow'); });
+// Once a place's Fair is won, a homestead can stay and farm for ribbons, or move on: to the next place, where every
+// crop, tree and animal is new, or back to one already farmed. The new place starts from nothing but a Legacy (+10%
+// growth and prices for each one won) and the hats; the old homestead stays saved in its slot.
+// The places open in order (WORLD_ORDER): the meadow first, then each one once the Fair of the place before it has been
+// won. A Fair won is remembered in the settings (SET.fairs) and read from the saves as well, and a homestead already
+// begun somewhere keeps that place and every one before it open, so nothing a player already has is locked away.
+function placeOpen(w) {
+  const i = WORLD_ORDER.indexOf(w);
+  if (i <= 0) return true;
+  const won = SET.fairs || {};
+  if (WORLD_ORDER.slice(i - 1).some(x => won[x]) || (i === 1 && SET.coveOpen)) return true;
+  for (const s of [1, 2, 3]) { const d = readSlot(s); if (!d) continue; const j = WORLD_ORDER.indexOf(worldOf(d)); if (j >= i || (j === i - 1 && d.won)) return true; }
+  return false;
+}
+const placesOpen = () => placeOpen(WORLD_ORDER[1]);
 const PLACES = {};
 for (const w of WORLD_ORDER) PLACES[w] = { icon: WORLDS[w].icon, name: WORLDS[w].name, s: WORLDS[w].blurb };
 function pickPlace(go, back, title) {
-  modal(`<h2>${title || 'Where to?'}</h2>${WORLD_ORDER.slice().reverse().map(w => `<div class="card slot">${iconImg(PLACES[w].icon, 'xl')}<div class="grow"><div class="t">${PLACES[w].name}</div><div class="s">${PLACES[w].s}</div></div>
-    <button class="btn sm green" data-a="go" data-v="${w}">Choose</button></div>`).join('')}<div class="btns"><button class="btn" data-a="back">Back</button></div>`,
+  modal(`<h2>${title || 'Where to?'}</h2>${WORLD_ORDER.map((w, i) => {
+    const open = placeOpen(w), prev = WORLDS[WORLD_ORDER[Math.max(0, i - 1)]];
+    return `<div class="card slot"${open ? '' : ' style="opacity:.6"'}>${iconImg(PLACES[w].icon, 'xl')}<div class="grow"><div class="t">${PLACES[w].name}</div><div class="s">${open ? PLACES[w].s : `Opens once you have won the ${prev.tx.fair} in ${prev.name}.`}</div></div>
+    ${open ? `<button class="btn sm green" data-a="go" data-v="${w}">Choose</button>` : '<span class="chip">🔒 Locked</span>'}</div>`;
+  }).join('')}<div class="btns"><button class="btn" data-a="back">Back</button></div>`,
     (a, v) => { if (a === 'go') go(v); else if (a === 'back') (back || closeModal)(); });
 }
 function openMove() { saveGame(); pickPlace(w => openLegacy(w), null, 'Move on to…'); }
@@ -322,7 +335,7 @@ function openLegacy(world) {
     <div class="btns"><button class="btn" data-a="back">Back</button></div>`, (a, v) => {
     if (a === 'back') { openMove(); return; }
     if (a !== 'pick') return;
-    const go = () => { closeModal(); startGame(+v, true, { legacy, hats, world }); toast(`Welcome to ${where}! Legacy ${legacy}: +${legacy * 10}% growth and prices`, false, 'ribbon'); };
+    const go = () => { closeModal(); playShowcase(world, () => { startGame(+v, true, { legacy, hats, world }); toast(`Welcome to ${where}! Legacy ${legacy}: +${legacy * 10}% growth and prices`, false, 'ribbon'); }); };      // a short film of the place first (ui11.js)
     if (readSlot(+v)) modal(`<h2>Replace Homestead ${v}?</h2><p class="p">That save will be lost.</p><div class="btns"><button class="btn" data-a="no">Cancel</button><button class="btn red" data-a="yes">Replace</button></div>`, b => { if (b === 'yes') go(); else openLegacy(world); });
     else go();
   });
