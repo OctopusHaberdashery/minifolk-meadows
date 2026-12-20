@@ -212,6 +212,7 @@ plus on pause and level-up).
   - `js/fx7.js`: carts and villagers, upgrade plaques, bunting, kites and lanterns, fences and hedges running north–south
   - `js/ui10.js`: the Village and Overview panels, the Families tab, house and stable panels
   - `js/ui11.js`: the postcard of the next place in the Fair's window, and the film played on moving on
+  - `js/ui12.js`: the windows that explain festival days and Blue Ribbons
   - `js/gl.js`: the trial WebGL drawing engine: a stand-in for the canvas's 2D context that batches sprites
   - `js/fx.js`: construction drawing, squash and stretch, shadows, grass, birds, ripples, confetti, camera easing
   - `js/fx2.js`: landmark and Wonder art, weather, body language, follow camera, close-up sound, rare moments
@@ -332,6 +333,22 @@ v3.6 was checked against real v3.5 saves in the meadow, the cove and on the ridg
 unchanged, the rules of those three places are the same as in v3.5, and a ridge homestead one level short of the
 Frost Fair wins it, keeps farming, and moves on to the Moon with the ridge homestead left as it was.
 
+## Festival days and Blue Ribbons, explained (v3.6.1)
+
+The buttons down the left side of the screen are reminders, and a tap on one shows what it is about. From v1.9 to
+v3.6 only three of them answered a tap; the rest (festival, Overview, Restore, Market day, Home) did nothing. All of
+them work now.
+
+- The festival button shows the day's full name (Harvest Fair, Kite Day, Lantern Night) and opens a window that says
+  what the day's bonus is, that a festival comes every fourth day, and that a Harvest Fair is not the Grand Harvest
+  Fair at the top of the screen. The window opens by itself once, at the first festival.
+- Once a Fair is won the goal at the top is a **Blue Ribbon**: three or four kinds of goods to bank for a prize of
+  coins, then the next ribbon, a little bigger, for as long as you like. A window says so the first time, the Goals
+  panel leads with the ribbon in hand, and How to Play has a line each for ribbons, festivals and the side buttons.
+
+What has been explained is remembered with the settings (`SET.tips`), not in a homestead's save: the save format is
+the same as v3.6.
+
 ## Renamed in v3.1
 
 The game had a different name before v3.1. From v3.1 on, the game, its little folk, the Android app and the download
@@ -352,7 +369,7 @@ are all called Minifolk Meadows. What that means for a homestead you already hav
 ## Rolling back
 
 Every release is kept: the source at its git tag (`v2.0`, `v2.1`, ...) and its APK on the Releases page. The web app
-as it stood at v2.0 is kept on the `web-v2.0` branch, and each later build the same way (`web-v2.1` … `web-v3.5`).
+as it stood at v2.0 is kept on the `web-v2.0` branch, and each later build the same way (`web-v2.1` … `web-v3.6`).
 Saves are the same format in both directions up to v2.8. v3.0 made the map bigger, so a save written by v3.0 will not open in an older
 version; v3.0 opens every older save. v3.1 renamed the game (see above), and a save written by v3.1 will not open in v3.0.1 or earlier.
 A Papaya Cove homestead (v3.4) will not open in v3.3 or earlier, nor a Rhubarb Ridge one (v3.5) in v3.4.1 or earlier, nor a Dragonmelon Dome or Wobblefruit World one (v3.6) in v3.5 or earlier; meadow homesteads open in all of them.

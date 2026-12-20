@@ -34,7 +34,6 @@ $('hAlerts') && ($('hAlerts').onclick = e => {
   const a = el.dataset.a;
   if (a === 'orders') { const b = S.buildings.find(x => x.type === 'noticeboard'); if (b) openPanel('orders', b.id); }
   else if (a === 'found') openPanel('build', null, 'decor');
-  else if (a === 'wish' || a === 'explore' || a === 'wonder') extraAlertClick(a);
   else if (a === 'visitor') { if (FX.vpos) FX.focus(FX.vpos.x, FX.vpos.y); openVisitor(); }
   else if (a === 'stuck') {
     // each tap jumps to the next stuck building
@@ -43,6 +42,7 @@ $('hAlerts') && ($('hAlerts').onclick = e => {
     FX.focus((b.x + d.w / 2) * T, (b.y + d.h / 2) * T);
     openPanel('proc', b.id);
   }
+  else extraAlertClick(a);      // every other button: wishes, landmarks, Wonders, festivals, the village, Overview (each file adds its own)
 });
 
 // ---------------------------------------------------------------- what's missing, and where it comes from

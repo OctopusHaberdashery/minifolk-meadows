@@ -131,7 +131,7 @@ function updateHud() {
   if (L.g !== gsig) {
     L.g = gsig;
     let h;
-    if (rp) h = `<div class="gt">${iconImg('ribbon')} Blue Ribbon <span>#${S.ribbon.n}</span><span style="margin-left:auto" class="s">${S.ribbons} won</span></div><div class="reqs">` +
+    if (rp) h = `<div class="gt">${iconImg('ribbon')} Blue Ribbon <span>#${S.ribbon.n}</span><span style="margin-left:auto" class="s">Won: ${S.ribbons}</span></div><div class="reqs">` +
       rp.parts.map(p => `<div class="req">${iconImg(p.id, 'sm')}<div class="bar ${p.have >= p.need ? '' : 'gold'}"><i style="width:${(p.have / p.need * 100).toFixed(1)}%"></i></div><span>${fmt(p.have)}/${fmt(p.need)}</span></div>`).join('') + '</div>';
     else if (!pr) h = `<div class="gt">${iconImg('star')} ${wtx('fairDone')}</div>`;
     else {
@@ -938,7 +938,7 @@ function onGameEvent(e) {
       Played for <b>${fmtTime(S.playTime)}</b> with <b>${S.minifolks.length}</b> Minifolk and <b>${fmt(S.stats.earned)}</b> coins earned. Your Minifolk get a <b>Golden Crown</b>.</p>
       <div class="sec">What next?</div><div style="text-align:left" class="p"><p>${iconImg('ribbon', 'sm')} <b>Keep farming</b> here for endless <b>Blue Ribbon</b> goals, with prizes for every ribbon.</p>
       <p>${iconImg(nw ? nw.icon : WORLDS[WORLD].icon, 'sm')} Or <b>move on</b>: ${nw ? `winning ${wtx('fairThe')} has opened the way, and you can now ${nw.tx.moveTo}, where every crop, tree and animal is different` : 'start afresh in any place you have farmed'}. You take a <b>Legacy</b> (+10% crop growth and sell prices for each one you've won) and all your hats. This homestead stays saved, and you can move on later from the pause menu.</p>${nw ? nextPlaceCard(nw.id) : ''}</div>
-      <div class="btns"><button class="btn green" data-a="ok">Keep farming</button><button class="btn" data-a="move">Move on…</button></div>`, a => { closeModal(); if (a === 'move') openMove(); }));
+      <div class="btns"><button class="btn green" data-a="ok">Keep farming</button><button class="btn" data-a="move">Move on…</button></div>`, a => { closeModal(); if (a === 'move') openMove(); else if (!tipSeen12('ribbon')) ribbonTip12(); }));      // staying on: say what a Blue Ribbon is, the first time (ui12.js)
     saveGame();
   } else if (e.t === 'season') {
     const SE = SEASONS[e.sea], cs = CROPS.filter(c => c.sea.includes(e.sea) && cropUnlocked(c.id));
@@ -1112,6 +1112,9 @@ function openHelp(fromPause) {
     <p>${iconImg('axe', 'sm')} The meadow is overgrown. Use <b>Clear</b> (or tap a tree) to pay for clearing land next to open ground. Further out costs more.</p>
     <p>${iconImg('coin', 'sm')} Sell at the <b>Market</b>, or set <b>Auto-sell</b> to keep a reserve and sell the extra.</p>
     <p>${iconImg('scroll', 'sm')} Everything banked counts toward the <b>goal</b> at the top. Reach it to unlock new crops, buildings and recipes.</p>
+    <p>${iconImg('ribbon', 'sm')} After the ${wtx('fair')} the goal at the top becomes a <b>Blue Ribbon</b>: bank the goods it lists for a prize of coins, then the next one is set, for as long as you like. Or tap ⚙ and <b>Move on</b> to a new place.</p>
+    <p>📋 The <b>buttons down the left side</b> are reminders: an order ready to fill, a building that is stuck, a visitor, a festival. Tap one to see what it is about.</p>
+    <p>🎪 Every fourth day is a <b>festival</b>: a Harvest Fair (everything sells for 10% more), Kite Day (crops grow 15% faster) or Lantern Night. Tap its button on the left to see what the day brings.</p>
     <p>${iconImg('minifolk', 'sm')} The <b>Minifolk Creator</b> turns produce into new Minifolk. Strawberry Minifolk are fast; Potato and Pumpkin Minifolk carry loads.</p>
     <p>${iconImg('book', 'sm')} Crafting buildings run <b>recipes</b>: pick one and haulers bring the ingredients. Chain them: Barley ➜ Malt ➜ Wort ➜ Beer, or Corn ➜ Cornmeal ➜ Grain Mash ➜ White Dog ➜ Whiskey!</p>
     <p>👆 Drag to look around, pinch to zoom. The game only progresses while it's open.</p></div>

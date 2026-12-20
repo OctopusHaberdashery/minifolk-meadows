@@ -150,13 +150,13 @@ const _xa10 = extraAlerts, _xac10 = extraAlertClick;
 extraAlerts = function (items) {
   _xa10(items);
   const f = festNow();
-  if (f) items.push(`<button class="pill alert good" data-a="fest"><span style="font-size:1.2rem;padding-left:.3rem">${f.emoji}</span><span>${f.name.split(' ')[0]}</span></button>`);
+  if (f) items.push(`<button class="pill alert good" data-a="fest"><span style="font-size:1.2rem;padding-left:.3rem">${f.emoji}</span><span>${f.name}</span></button>`);
   if (typeof villageAlerts === 'function') villageAlerts(items);
   items.push(`<button class="pill alert" data-a="overview"><span style="font-size:1.2rem;padding-left:.3rem">📋</span><span>Overview</span></button>`);
 };
 extraAlertClick = function (a) {
   if (a === 'overview') openPanel('overview');
-  else if (a === 'fest') { const f = festNow(); if (f) toast(`${f.emoji} <b>${f.name}</b>: ${f.sub}.`); }
+  else if (a === 'fest') openFestival12();      // what today's festival does (ui12.js)
   else if (typeof villageAlertClick === 'function' && villageAlertClick(a)) return;
   else _xac10(a);
 };
